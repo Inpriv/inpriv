@@ -87,7 +87,7 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <main>
 <h1>Privacy Policy</h1>
 <p class="lead">What Inpriv stores, what it can and can't read, how long it keeps things, and who else handles your data.</p>
-<p class="meta">Effective 6 November 2026. Earlier versions are in the <a href="https://github.com/Inpriv/inpriv/commits/main/worker/public/privacy.html">source history</a>.</p>
+<p class="meta">Effective 8 December 2026. Earlier versions are in the <a href="https://github.com/Inpriv/inpriv/commits/main/worker/public/privacy.html">source history</a>.</p>
 
 <div class="box">
 <p><strong>The short version</strong></p>
@@ -221,6 +221,7 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <p>We don't use tracking or advertising cookies. The sites store only what they need to work:</p>
 <ul>
 <li><strong>id.inpriv.xyz:</strong> a sign-in cookie that page scripts can't read (HttpOnly, Secure, SameSite=Strict). Other Inpriv sites ask id.inpriv.xyz whether you're signed in, for Quick Sign-In.</li>
+<li><strong>dice.inpriv.xyz:</strong> when you choose <em>Sign in with Inpriv ID</em> on dice, it receives your username, address and display name, and keeps its own sign-in cookie (HttpOnly, Secure). Nothing else is shared, and you can see it under connected apps in Inpriv ID.</li>
 <li><strong>Mail:</strong> a sign-in cookie of the same kind, for mail.inpriv.xyz only. While Mail is open, your unlocked keys are held in the page's memory and are dropped when you sign out or close it. The page also remembers the key ids of people you've written to, to warn you if one changes.</li>
 <li><strong>Mail, with "Skip mailbox passphrase" on:</strong> a random device key and device id in the browser's storage. With them, this browser opens your mailbox without the passphrase. Anyone who can use this browser profile can open your mailbox too, and so could any script that managed to run on mail.inpriv.xyz. Use it only on devices you trust. Turning it off on any device removes it from every device; you can also forget single devices in Mail's Account tab.</li>
 <li><strong>Temp:</strong> the access key for your current inbox, in the browser's storage, until the inbox expires or you delete it.</li>
