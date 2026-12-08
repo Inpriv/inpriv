@@ -265,7 +265,27 @@ function renderSuggestSwitch() {
 })();
 
 // ── panel ────────────────────────────────────────────────────────────────────
+// ?next=<url>: after signing in, go back to the Inpriv site that sent you here
+// (dice's "Sign in with Inpriv ID"). Only https pages on an inpriv.xyz
+// subdomain; anything else is ignored and the panel opens as usual.
+function nextUrl() {
+  const raw = new URLSearchParams(location.search).get("next");
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:" || u.username || u.password) return null;
+    if (u.hostname === location.hostname || !/^[a-z0-9-]+\.inpriv\.xyz$/.test(u.hostname)) return null;
+    return u.href;
+  } catch { return null; }
+}
+
 async function enterPanel() {
+  const next = nextUrl();
+  if (next) {
+    history.replaceState(null, "", location.pathname); // Back never loops into the redirect
+    location.replace(next);
+    return;
+  }
   show("panel");
   await refreshMe();
   // An account created before sign-up made a mailbox has no address yet.
