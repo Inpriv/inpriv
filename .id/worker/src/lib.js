@@ -12,6 +12,7 @@ export const ORIGINS = new Set([
   "https://mail.inpriv.xyz",
   "https://temp.inpriv.xyz",
   "https://id.inpriv.xyz",
+  "https://dice.inpriv.xyz", // dice (Cubie the AI chat): Quick Sign-In for pips
 ]);
 
 const enc = new TextEncoder();
