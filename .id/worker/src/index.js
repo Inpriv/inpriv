@@ -33,7 +33,7 @@ async function mintInitTicket(env, username) {
 // Privacy tab under "Connected services" with their consent state.
 const SERVICE_META = {
   mail: { name: "Inpriv Mail", icon: "mail", url: "https://mail.inpriv.xyz" },
-  dice: { name: "dice", icon: "dice", url: "https://dice.inpriv.xyz" },
+  dice: { name: "dice", icon: "dice", url: "https://dice.inpriv.xyz/?pips=1" }, // opens dice's Pips sign-in
 };
 
 async function publicUser(env, uid, full = false) {
