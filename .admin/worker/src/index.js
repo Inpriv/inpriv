@@ -21,12 +21,14 @@ import { ensureClaims } from "../../../common/addresses.js";
 
 // ── config ───────────────────────────────────────────────────────────────────
 // The services that check this panel's kill-switches (common/gate.js ids).
-const SERVICES = ["landing", "mail", "temp", "account"];
+const SERVICES = ["landing", "mail", "temp", "account", "dice"];
 const SERVICES_META = {
   landing: { name: "Landing (inpriv.xyz)", url: "https://inpriv.xyz", icon: "home" },
   mail:    { name: "Mail", url: "https://mail.inpriv.xyz", icon: "mail_lock" },
   temp:    { name: "Temp Mail", url: "https://temp.inpriv.xyz", icon: "mark_email_unread" },
   account: { name: "Inpriv ID (accounts)", url: "https://id.inpriv.xyz", icon: "badge" },
+  // dice runs on its own server, not as a Worker: it reads /public/state itself every 5 s
+  dice:    { name: "dice (AI chat)", url: "https://dice.inpriv.xyz", icon: "casino" },
 };
 const SESSION_TTL = 24 * 3600; // seconds
 const COOKIE = "__Host-inpriv_admin";
