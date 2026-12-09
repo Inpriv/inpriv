@@ -35,6 +35,8 @@ const SERVICES = [
   { id: "id", gate: "account", name: "Inpriv ID", host: "id.inpriv.xyz", probe: "https://id.inpriv.xyz/api/health", db: "ID_DB" },
   { id: "loopwright", name: "loopwright", host: "lw.inpriv.xyz", probe: "https://lw.inpriv.xyz/healthz" },
   { id: "4dots", name: "4dots", host: "4dots.app", probe: "https://4dots.app/api/status", healthServices: ["app", "storage"] },
+  // dice runs on its own server; its switch on admin.inpriv.xyz is "dice"
+  { id: "dice", gate: "dice", name: "dice", host: "dice.inpriv.xyz", probe: "https://dice.inpriv.xyz/api/health" },
 ];
 
 const MIN = 60_000;
