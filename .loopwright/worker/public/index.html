@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <script src="/static/ui/theme-init.js"></script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ebe9e4" media="(prefers-color-scheme: light)">
+  <meta name="description" content="loopwright has been discontinued. Its successor is dice, a quiet desk for private questions.">
+  <meta name="robots" content="noindex">
+  <title>loopwright — discontinued</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
+  <link rel="stylesheet" href="/static/ui/ui.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/shutdown.css">
+  <script src="/static/ui/ui.js" defer></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="ticker"><div class="track"></div><div class="track"></div></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="shell login-shell">
+    <header class="top">
+      <span class="brand reveal"><span data-logo></span><span>loopwright</span></span>
+      <div class="top-actions reveal">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 class="reveal d1">loopwright has been<br><span>discontinued.</span></h1>
+      <p class="reveal d2">The desk is closing for good. Its successor is <span class="successor">dice</span> — a quiet desk for private questions, rebuilt to be newer, faster and a lot better looking.</p>
+    </section>
+
+    <main class="card glass reveal d3 shutdown-card">
+      <span class="pill disc-pill"><i data-icon="history"></i>Retired</span>
+      <h2>Move to dice</h2>
+      <p>dice is the new home for the same kind of work, with a cleaner interface and a calmer feel. loopwright will not be coming back.</p>
+      <a class="btn btn-primary btn-block" href="https://dice.inpriv.xyz/">Open dice.inpriv.xyz <i data-icon="arrow-up-right"></i></a>
+      <a class="btn btn-glass btn-block" href="https://status.inpriv.xyz/">Check service status <i data-icon="activity"></i></a>
+      <p class="note"><i data-icon="info"></i><span>This page replaces loopwright at lw.inpriv.xyz. The application container is stopped and will not restart.</span></p>
+    </main>
+
+    <p class="note reveal d4"><i data-icon="clock"></i><span>loopwright is no longer checked or maintained. For anything new, use <a href="https://dice.inpriv.xyz/">dice.inpriv.xyz</a>.</span></p>
+  </div>
+</body>
+</html>

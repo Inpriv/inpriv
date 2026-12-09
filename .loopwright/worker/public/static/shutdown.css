@@ -1,0 +1,9 @@
+/* Retirement page: loopwright's login layout, with the farewell copy. */
+.shutdown-card { gap: 14px; }
+.shutdown-card .pill { align-self: flex-start; }
+.shutdown-card h2 { margin: 2px 0 0; font: 660 24px/1.2 var(--font-display); letter-spacing: -0.025em; }
+.shutdown-card p { margin: 0; color: var(--text-2); }
+.shutdown-card .btn-block { width: 100%; }
+.shutdown-card .note { margin-top: 4px; }
+.hero .successor { color: var(--text); font-weight: 600; }
+.disc-pill { color: var(--text-2); }

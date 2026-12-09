@@ -18,7 +18,7 @@ on:
         description: Worker to deploy
         type: choice
         default: all
-        options: [all, inpriv, inpriv-admin, inpriv-id, inpriv-mail, inpriv-status, inpriv-temp]
+        options: [all, inpriv, inpriv-admin, inpriv-id, inpriv-mail, inpriv-status, inpriv-temp, inpriv-loopwright]
 
 jobs:
   ci:
@@ -52,12 +52,14 @@ jobs:
             inpriv-temp:
               - '.temp/worker/**'
               - 'common/*.js'
+            inpriv-loopwright:
+              - '.loopwright/worker/**'
       - id: pick
         env:
           CHANGED: ${{ steps.filter.outputs.changes }}
           CHOSEN: ${{ inputs.worker }}
         run: |
-          all='["inpriv","inpriv-admin","inpriv-id","inpriv-mail","inpriv-status","inpriv-temp"]'
+          all='["inpriv","inpriv-admin","inpriv-id","inpriv-mail","inpriv-status","inpriv-temp","inpriv-loopwright"]'
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             if [ "$CHOSEN" = "all" ]; then echo "workers=$all"; else echo "workers=[\"$CHOSEN\"]"; fi
           else
@@ -100,6 +102,7 @@ jobs:
             inpriv-mail)  echo "path=.mail/worker" ;;
             inpriv-status) echo "path=.status/worker" ;;
             inpriv-temp)  echo "path=.temp/worker" ;;
+            inpriv-loopwright) echo "path=.loopwright/worker" ;;
           esac >> "$GITHUB_OUTPUT"
       - uses: cloudflare/wrangler-action@v3
         with:
