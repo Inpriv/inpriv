@@ -527,6 +527,8 @@ h1, h2 { text-wrap: balance; }
 .state.down { color: var(--danger); background: var(--danger-glow); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent); }
 .state.down::before { background: var(--danger); }
 .state.maint::before { background: repeating-linear-gradient(135deg, var(--text-2) 0 1.5px, transparent 1.5px 3px); box-shadow: inset 0 0 0 1px var(--text-3); }
+.state.discontinued { color: var(--text-3); }
+.state.discontinued::before { background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 3px); box-shadow: inset 0 0 0 1px var(--text-3); }
 .state.swap { animation: pop-in 0.35s var(--spring) backwards; }
 
 /* chart: bars (uptime) or a line (response time) */
@@ -541,6 +543,7 @@ h1, h2 { text-wrap: balance; }
 .bar.slow { background: var(--accent); }
 .bar.down { background: var(--danger); }
 .bar.maint { background: repeating-linear-gradient(135deg, var(--text-2) 0 2px, transparent 2px 5px), var(--fill-2); }
+.bar.disc { background: repeating-linear-gradient(135deg, var(--text-3) 0 2px, transparent 2px 5px), var(--fill); }
 .bar.none { background: var(--fill); box-shadow: inset 0 0 0 1px var(--hairline); }
 .chart.hovering .bar { opacity: 0.45; }
 .chart.hovering .bar.sel { opacity: 1; transform: scaleY(1.12); }
@@ -724,6 +727,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
       <span><i class="sw bar slow"></i>Slow</span>
       <span><i class="sw bar down"></i>Down</span>
       <span><i class="sw bar maint"></i>Maintenance</span>
+      <span><i class="sw bar disc"></i>Discontinued</span>
       <span><i class="sw bar none"></i>No data</span>
     </div>
     <div class="legend" id="legendSpeed" hidden>
@@ -749,6 +753,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
       <li><i data-icon="clock"></i><span><b>Every 5 minutes, day and night.</b> Cloudflare's network opens each site's health page, and for Mail, Temp and ID also reads from its database. For 4dots, it checks that both the app and encrypted storage report healthy.</span></li>
       <li><i data-icon="alert"></i><span><b>Down</b> means no healthy answer within 8 seconds, twice in a row. <b>Slow</b> means the answer took longer than 1.5 seconds.</span></li>
       <li><i data-icon="history"></i><span><b>Maintenance</b> is when we paused a site on purpose. It doesn't count against uptime. Checks are kept for 90 days.</span></li>
+      <li><i data-icon="history"></i><span><b>Discontinued</b> sites are kept for the record, but are no longer checked or maintained.</span></li>
       <li><i data-icon="shield-check"></i><span><b>Nothing about you.</b> This page loads nothing from other sites, and we keep no record of who looks at it.</span></li>
     </ul>
   </section>
@@ -759,7 +764,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
       <a href="https://mail.inpriv.xyz/">Mail</a>
       <a href="https://temp.inpriv.xyz/">Temp</a>
       <a href="https://id.inpriv.xyz/">Inpriv ID</a>
-      <a href="https://lw.inpriv.xyz/">loopwright</a>
+      <a href="https://lw.inpriv.xyz/">loopwright (discontinued)</a>
       <a href="https://4dots.app/">4dots</a>
       <a href="https://dice.inpriv.xyz/">dice</a>
       <a href="https://inpriv.xyz/privacy">Privacy</a>
@@ -1354,7 +1359,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
   ];
   const NAMES = Object.fromEntries(SERVICES.map((s) => [s.id, s.name]));
   const RANGE_LABEL = { "1h": "1 hour", "24h": "24 hours", "7d": "7 days", "30d": "30 days" };
-  const STATE_LABEL = { up: "Running", slow: "Slow", down: "Down", maint: "Maintenance" };
+  const STATE_LABEL = { up: "Running", slow: "Slow", down: "Down", maint: "Maintenance", discontinued: "Discontinued" };
   const REFRESH_MS = 60_000;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
@@ -1430,7 +1435,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
   }
   function totalsFor(ids) {
     const t = [0, 0, 0, 0, 0, 0, 0];
-    data.services.filter((s) => ids.includes(s.id)).forEach((s) => s.totals.forEach((v, i) => (t[i] += v)));
+    data.services.filter((s) => ids.includes(s.id) && !s.discontinued).forEach((s) => s.totals.forEach((v, i) => (t[i] += v)));
     return t;
   }
 
@@ -1486,7 +1491,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
 
     tween(c.up, s.uptime, pct);
     tween(c.avg, s.avg, ms);
-    c.last.textContent = s.state === "down" ? "No answer" : s.state === "maint" ? "Paused" : ms(s.ms);
+    c.last.textContent = s.state === "down" ? "No answer" : s.state === "maint" ? "Paused" : s.state === "discontinued" ? "No longer checked" : ms(s.ms);
     c.last.classList.toggle("muted", s.ms == null);
     c.a0.textContent = RANGE_LABEL[data.range] + " ago";
 
@@ -1498,7 +1503,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
 
     const down = s.totals[3];
     c.chart.setAttribute("aria-label",
-      s.name + ", last " + RANGE_LABEL[data.range] + ": " + pct(s.uptime) + " uptime" +
+      s.name + ", last " + RANGE_LABEL[data.range] + ": " + (s.discontinued ? "discontinued" : pct(s.uptime) + " uptime") +
       (down ? ", " + down + " failed " + (down === 1 ? "check" : "checks") : "") +
       (s.avg != null ? ", average response " + ms(s.avg) : "") + ". Use the arrow keys to read each bar.");
   }
@@ -1510,7 +1515,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
       wrap = c.chart.firstChild;
       wrap.innerHTML = s.buckets.map((_, i) => '<i class="bar" style="--i:' + i + '"></i>').join("");
     }
-    s.buckets.forEach((b, i) => { wrap.children[i].className = "bar " + bucketState(b) + (i === c.sel ? " sel" : ""); });
+    s.buckets.forEach((b, i) => { wrap.children[i].className = "bar " + (s.discontinued ? "disc" : bucketState(b)) + (i === c.sel ? " sel" : ""); });
     if (enter) { wrap.classList.remove("enter"); void wrap.offsetWidth; wrap.classList.add("enter"); }
   }
 
@@ -1652,11 +1657,12 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
     };
     const one = ui.service !== "all";
     let a, b;
-    const down = names("down"), maint = names("maint"), slow = names("slow");
+    const down = names("down"), maint = names("maint"), slow = names("slow"), disc = names("discontinued");
     if (!data.checked) { a = "No checks yet."; b = "The first one runs within 5 minutes."; }
     else if (down.length) { a = join(down) + (down.length > 1 ? " are" : " is") + " down."; b = since("down") || "We're checking every 5 minutes."; }
     else if (maint.length) { a = join(maint) + (maint.length > 1 ? " are" : " is") + " paused for maintenance."; b = since("maint") || "It'll be back shortly."; }
     else if (slow.length) { a = join(slow) + (slow.length > 1 ? " are" : " is") + " slow right now."; b = "Everything else is running."; }
+    else if (disc.length) { a = join(disc) + (disc.length > 1 ? " are" : " is") + " discontinued."; b = disc.length === list.length ? "See dice.inpriv.xyz." : "Everything else is running."; }
     else if (one) { a = list[0].name + " is running."; b = "Checked every 5 minutes, day and night."; }
     else { a = "Everything is running."; b = "Checked every 5 minutes, day and night."; }
     const html = esc(a) + "<br><span>" + esc(b) + "</span>";

@@ -33,7 +33,9 @@ const SERVICES = [
   { id: "mail", gate: "mail", name: "Mail", host: "mail.inpriv.xyz", probe: "https://mail.inpriv.xyz/api/v1/health", db: "MAIL_DB" },
   { id: "temp", gate: "temp", name: "Temp", host: "temp.inpriv.xyz", probe: "https://temp.inpriv.xyz/api/health", db: "TEMP_DB" },
   { id: "id", gate: "account", name: "Inpriv ID", host: "id.inpriv.xyz", probe: "https://id.inpriv.xyz/api/health", db: "ID_DB" },
-  { id: "loopwright", name: "loopwright", host: "lw.inpriv.xyz", probe: "https://lw.inpriv.xyz/healthz" },
+  // loopwright has been retired in favour of dice. Keep the entry and its
+  // history for the record, but stop probing it and show it as discontinued.
+  { id: "loopwright", name: "loopwright", host: "lw.inpriv.xyz", probe: "https://lw.inpriv.xyz/healthz", discontinued: true },
   { id: "4dots", name: "4dots", host: "4dots.app", probe: "https://4dots.app/api/status", healthServices: ["app", "storage"] },
   // dice runs on its own server; its switch on admin.inpriv.xyz is "dice"
   { id: "dice", gate: "dice", name: "dice", host: "dice.inpriv.xyz", probe: "https://dice.inpriv.xyz/api/health" },
@@ -108,15 +110,26 @@ async function runChecks(env, scheduledTime) {
   // a tick runs once, even if the cron fires twice
   if (await env.DB.prepare("SELECT 1 FROM checks WHERE at = ? LIMIT 1").bind(at).first()) return { at, skipped: true };
   const gate = await adminState(env);
-  const results = await Promise.all(SERVICES.map((svc) => checkService(env, svc, gate)));
+  const results = await Promise.all(
+    SERVICES.map((svc) => svc.discontinued
+      ? { state: "discontinued", ms: null, code: 0 }
+      : checkService(env, svc, gate)),
+  );
 
   const open = await env.DB.prepare("SELECT id, service, kind FROM incidents WHERE ended IS NULL").all();
   const openBy = new Map((open.results ?? []).map((r) => [r.service, r]));
   const hour = Math.floor(at / HOUR);
   const stmts = [];
 
+  // A retired site can no longer recover, so close anything it left open.
+  for (const svc of SERVICES) {
+    const cur = svc.discontinued && openBy.get(svc.id);
+    if (cur) stmts.push(env.DB.prepare("UPDATE incidents SET ended = ? WHERE id = ?").bind(at, cur.id));
+  }
+
   results.forEach((r, i) => {
     const svc = SERVICES[i];
+    if (svc.discontinued) return;
     const timed = r.state === "up" || r.state === "slow";
     stmts.push(
       env.DB.prepare("INSERT OR REPLACE INTO checks (service, at, state, ms, code) VALUES (?, ?, ?, ?, ?)")
@@ -283,13 +296,15 @@ async function buildStatus(env, range) {
     }, { n: 0, up: 0, slow: 0, down: 0, maint: 0, ms_sum: 0, ms_n: 0, ms_max: 0 });
     const counted = sum.n - sum.maint;
     const l = last.get(s.id);
+    const discontinued = !!s.discontinued;
     return {
       id: s.id,
       name: s.name,
       host: s.host,
-      state: l ? l.state : null,
-      ms: l ? l.ms : null,
+      state: discontinued ? "discontinued" : l ? l.state : null,
+      ms: discontinued ? null : l ? l.ms : null,
       checked: l ? l.at : null,
+      discontinued,
       uptime: counted > 0 ? (sum.up + sum.slow) / counted : null,
       avg: sum.ms_n ? Math.round(sum.ms_sum / sum.ms_n) : null,
       max: sum.ms_n ? sum.ms_max : null,
