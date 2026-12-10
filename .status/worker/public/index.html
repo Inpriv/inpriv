@@ -1662,7 +1662,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
     else if (down.length) { a = join(down) + (down.length > 1 ? " are" : " is") + " down."; b = since("down") || "We're checking every 5 minutes."; }
     else if (maint.length) { a = join(maint) + (maint.length > 1 ? " are" : " is") + " paused for maintenance."; b = since("maint") || "It'll be back shortly."; }
     else if (slow.length) { a = join(slow) + (slow.length > 1 ? " are" : " is") + " slow right now."; b = "Everything else is running."; }
-    else if (one && list[0].discontinued) { a = "No active checks."; b = list[0].name + " is kept here for the record."; }
+    else if (one && list[0].discontinued) { a = "No active checks."; b = "Kept for the record."; }
     else if (one) { a = list[0].name + " is running."; b = "Checked every 5 minutes, day and night."; }
     else { a = "Everything is running."; b = "Checked every 5 minutes, day and night."; }
     const html = esc(a) + "<br><span>" + esc(b) + "</span>";
