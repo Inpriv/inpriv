@@ -1657,12 +1657,12 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
     };
     const one = ui.service !== "all";
     let a, b;
-    const down = names("down"), maint = names("maint"), slow = names("slow"), disc = names("discontinued");
+    const down = names("down"), maint = names("maint"), slow = names("slow");
     if (!data.checked) { a = "No checks yet."; b = "The first one runs within 5 minutes."; }
     else if (down.length) { a = join(down) + (down.length > 1 ? " are" : " is") + " down."; b = since("down") || "We're checking every 5 minutes."; }
     else if (maint.length) { a = join(maint) + (maint.length > 1 ? " are" : " is") + " paused for maintenance."; b = since("maint") || "It'll be back shortly."; }
     else if (slow.length) { a = join(slow) + (slow.length > 1 ? " are" : " is") + " slow right now."; b = "Everything else is running."; }
-    else if (disc.length) { a = join(disc) + (disc.length > 1 ? " are" : " is") + " discontinued."; b = disc.length === list.length ? "See dice.inpriv.xyz." : "Everything else is running."; }
+    else if (one && list[0].discontinued) { a = "No active checks."; b = list[0].name + " is kept here for the record."; }
     else if (one) { a = list[0].name + " is running."; b = "Checked every 5 minutes, day and night."; }
     else { a = "Everything is running."; b = "Checked every 5 minutes, day and night."; }
     const html = esc(a) + "<br><span>" + esc(b) + "</span>";
