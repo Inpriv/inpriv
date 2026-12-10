@@ -1,9 +1,19 @@
-/* Retirement page: loopwright's login layout, with the farewell copy. */
+/* Retirement page: loopwright's login layout, compacted for phones. */
 .shutdown-card { gap: 14px; }
-.shutdown-card .pill { align-self: flex-start; }
 .shutdown-card h2 { margin: 2px 0 0; font: 660 24px/1.2 var(--font-display); letter-spacing: -0.025em; }
 .shutdown-card p { margin: 0; color: var(--text-2); }
 .shutdown-card .btn-block { width: 100%; }
 .shutdown-card .note { margin-top: 4px; }
 .hero .successor { color: var(--text); font-weight: 600; }
-.disc-pill { color: var(--text-2); }
+
+/* Keep the dice action above the fold on a phone. */
+@media (max-width: 560px) {
+  .shell { padding-top: max(10px, var(--safe-top)); gap: 14px; }
+  .hero h1 { font-size: clamp(27px, 7.4vw, 34px); }
+  .hero p { margin-top: 8px; font-size: 15px; }
+  .shutdown-card { padding: 14px; border-radius: 24px; gap: 10px; }
+  .shutdown-card h2 { margin: 0; font-size: 20px; }
+  .shutdown-card p { font-size: 14px; line-height: 1.45; }
+  .shutdown-card .btn { height: 48px; font-size: 15px; }
+  .shutdown-card .note { margin-top: 2px; font-size: 12.5px; }
+}
