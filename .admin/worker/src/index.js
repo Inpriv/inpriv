@@ -6,8 +6,8 @@ import { hotp, base32Decode, verifyTOTP as matchTOTP } from "../../../common/cry
 // global info banner, rate limiting, audit log. All state in the inpriv-id
 // D1 database (ID_DB), table admin_kv (k → JSON v, optional expiry):
 //   state                → { global, info, services, audit }  (one read/write)
-//   sess:<sha256(sid)>   → { user, exp, remember }            sessions (24 h,
-//                           or 30 days on a remembered device, rolling)
+//   sess:<sha256(sid)>   → { user, exp }                      sessions (30 days,
+//                           rolling on use)
 //   rl:<ip>              → { a, f, reset, block }             login rate limit
 // It used to live in Google Drive files, which cost several slow Drive
 // round-trips per login; state.json is imported from Drive once if D1 is
@@ -31,12 +31,11 @@ const SERVICES_META = {
   // dice runs on its own server, not as a Worker: it reads /public/state itself every 5 s
   dice:    { name: "dice (AI chat)", url: "https://dice.inpriv.xyz", icon: "casino" },
 };
-const SESSION_TTL = 24 * 3600; // seconds — browser not remembered
-// "Keep me signed in": a remembered device stays signed in for 30 days and
-// the expiry rolls forward on use, so a panel used at least once a month
-// never asks again. Signing in still needs the username and a TOTP code.
-const SESSION_TTL_REMEMBER = 30 * 24 * 3600;
-const SESSION_RENEW_AFTER = 24 * 3600; // roll a remembered session once a day
+// Sessions last 30 days and the expiry rolls forward on use, so a panel used
+// at least once a month never asks again. Signing in still needs the
+// username and a TOTP code.
+const SESSION_TTL = 30 * 24 * 3600; // seconds
+const SESSION_RENEW_AFTER = 24 * 3600; // roll a session at most once a day
 const COOKIE = "__Host-inpriv_admin";
 // failed sign-ins from all networks together before the login pauses: a
 // six-digit code can't be guessed by spreading tries over many addresses
@@ -103,8 +102,8 @@ export default {
       const auth = await authed(request, env);
       if (!auth) return apiHeaders(json({ error: "unauthorized" }, 401, cors));
       const res = apiHeaders(await route(request, env, url, path, method, cors, auth.rec, waitUntil));
-      // a remembered device gets its cookie pushed forward on use (unless
-      // the endpoint set one itself, e.g. logout)
+      // a session in regular use gets its cookie pushed forward (unless the
+      // endpoint set one itself, e.g. logout)
       if (auth.refresh && !res.headers.has("Set-Cookie")) res.headers.set("Set-Cookie", auth.refresh);
       return res;
     } catch (err) {
@@ -241,7 +240,7 @@ async function authed(request, env) {
   const hit = _sessCache.get(sid);
   if (hit && hit.until > now) {
     if (!hit.rec) return null;
-    return { rec: hit.rec, refresh: await renewRemembered(env, sid, hit.rec) };
+    return { rec: hit.rec, refresh: await renewSession(env, sid, hit.rec) };
   }
   const recRaw = await kvGet(env, await sidKey(sid));
   if (!recRaw) return null; // misses aren't cached: a login on another isolate
@@ -254,21 +253,20 @@ async function authed(request, env) {
     return null;
   }
   _sessCache.set(sid, { rec, until: now + SESS_CACHE_TTL });
-  return { rec, refresh: await renewRemembered(env, sid, rec) };
+  return { rec, refresh: await renewSession(env, sid, rec) };
 }
 
-// Push a remembered session's expiry (and its cookie) forward, at most once
-// a day. Ordinary 24 h sessions keep their fixed expiry.
-async function renewRemembered(env, sid, rec) {
-  if (!rec.remember) return null;
+// Push a session's expiry (and its cookie) forward, at most once a day, so a
+// device in regular use stays signed in.
+async function renewSession(env, sid, rec) {
   const now = Date.now() / 1000;
-  if (rec.exp - now > SESSION_TTL_REMEMBER - SESSION_RENEW_AFTER) return null;
-  const exp = now + SESSION_TTL_REMEMBER;
+  if (rec.exp - now > SESSION_TTL - SESSION_RENEW_AFTER) return null;
+  const exp = now + SESSION_TTL;
   try {
     await kvPut(env, await sidKey(sid), JSON.stringify({ ...rec, exp }), exp);
   } catch { return null; }
   rec.exp = exp; // the cached record follows along
-  return sessionCookie(sid, SESSION_TTL_REMEMBER);
+  return sessionCookie(sid, SESSION_TTL);
 }
 
 function sessionCookie(sid, ttl) {
@@ -316,8 +314,6 @@ async function login(request, env, cors, waitUntil) {
   const body = await request.json().catch(() => ({}));
   const user = String(body.user || "").trim();
   const code = String(body.code || "").replace(/\s/g, "");
-  // "Keep me signed in on this device" — the checkbox is on by default
-  const remember = body.remember === true;
 
   let failReason = null, step = null;
   if (!env.ADMIN_USER || user !== env.ADMIN_USER || !/^\d{6}$/.test(code)) failReason = "invalid_credentials";
@@ -343,8 +339,7 @@ async function login(request, env, cors, waitUntil) {
   await kvPut(env, "totp:last", String(step), now + 3600);
   waitUntil(kvDelete(env, rlName)); // clear the counter on success
   const sid = crypto.randomUUID().replace(/-/g, "");
-  const ttl = remember ? SESSION_TTL_REMEMBER : SESSION_TTL;
-  const rec = { user, exp: now + ttl, remember };
+  const rec = { user, exp: now + SESSION_TTL };
   // The session must exist before the cookie reaches the browser: the client
   // calls /api/state right away.
   try {
@@ -354,9 +349,9 @@ async function login(request, env, cors, waitUntil) {
   }
   // one audit record → one state read+write; queued so the login response
   // doesn't wait for it
-  waitUntil(audit(env, "login", { ip: clientNet(request), remember }));
+  waitUntil(audit(env, "login", { ip: clientNet(request) }));
   return json({ ok: true, user }, 200, cors, {
-    "Set-Cookie": sessionCookie(sid, ttl),
+    "Set-Cookie": sessionCookie(sid, SESSION_TTL),
   });
 }
 
