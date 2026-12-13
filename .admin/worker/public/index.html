@@ -480,6 +480,9 @@ input:focus, textarea:focus { box-shadow: inset 0 0 0 1.5px var(--focus), 0 0 0 
 .login-card h1 span { display: block; margin-top: 2px; color: var(--text-3); font: 500 13px/1.5 var(--font); letter-spacing: 0; }
 .login-card .lead { margin: 0 0 20px; color: var(--text-2); font-size: 14.5px; }
 .login-error { min-height: 1.3em; margin: -4px 0 12px; color: var(--danger); font-size: 13.5px; text-align: center; }
+.remember { display: flex; align-items: center; gap: 10px; margin: -4px 0 14px; color: var(--text-2); font-size: 13.5px; line-height: 1.35; cursor: pointer; user-select: none; }
+.remember input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.remember em { color: var(--text-3); font-style: normal; }
 .countdown { margin: 10px 0 0; text-align: center; color: var(--text-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
 /* app */
@@ -1260,6 +1263,10 @@ input:focus, textarea:focus { box-shadow: inset 0 0 0 1.5px var(--focus), 0 0 0 
         <label for="l-code">Authenticator code</label>
         <input class="otp-input" type="text" id="l-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" spellcheck="false" placeholder="••••••">
       </div>
+      <label class="remember" for="l-remember">
+        <input type="checkbox" id="l-remember" checked>
+        <span>Keep me signed in on this device <em>for 30 days</em></span>
+      </label>
       <p class="login-error" id="login-error" role="alert" aria-live="polite"></p>
       <button class="btn btn-filled btn-block" type="submit" id="login-btn"><i data-icon="login"></i> Sign in</button>
       <p class="countdown" id="retry-note"></p>
@@ -1407,7 +1414,7 @@ $("login-form").addEventListener("submit", async (e) => {
     const res = await fetch(`${API}/api/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user: $("l-user").value, code: $("l-code").value }),
+      body: JSON.stringify({ user: $("l-user").value, code: $("l-code").value, remember: $("l-remember").checked }),
     });
     if (res.ok) { enterApp(); return; }
     const body = await res.json().catch(() => ({}));
