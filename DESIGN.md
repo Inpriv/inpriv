@@ -105,7 +105,7 @@ System fonts only.
 | H1 (hero) | `660 clamp(30px, 7vw, 42px)/1.08 var(--font-display)`, `letter-spacing: -.035em`, `text-wrap: balance`. **Two lines:** first in `--text`, second in a `<span>` in `--text-3` (e.g. "One address to keep. / One to throw away.") |
 | Hero lead | 16px (15px on phones), `--text-2`, `max-width: 32em` |
 | H2 (card / section) | `660 20px/1.2 var(--font-display)`, `letter-spacing: -.02em` |
-| Brand wordmark | `680 19px/1 var(--font-display)`, `letter-spacing: -.03em` |
+| Brand wordmark | `680 22px/1 var(--font-display)` (21px under 440px), `letter-spacing: -.03em`; logo 26px |
 | Card hostname / caption | 13px, weight 500, `--text-3` |
 | Pill text | 13px (12.5px phones), weight 550 |
 | Button | 15.5px, weight 600, `letter-spacing: -.01em` |
@@ -193,7 +193,7 @@ Apply glass to: cards, the note, FAQ rows, header buttons (language pill, theme 
 ## 7. Components
 
 ### Header
-- **Brand:** logo (two stacked triangles, a "diamond" ◆ split horizontally: `<path d="M12 2.4 18 11.4H6Z"/><path d="M6 12.6h12L12 21.6Z"/>`, 22px, filled `currentColor`) + wordmark. Nudge the logo `translateY(.11em)` for optical centring.
+- **Brand:** logo (two stacked triangles, a "diamond" ◆ split horizontally: `<path d="M12 2.4 18 11.4H6Z"/><path d="M6 12.6h12L12 21.6Z"/>`, 26px, filled `currentColor`) + wordmark. Nudge the logo `translateY(.11em)` for optical centring.
 - **Actions:**
   - Language pill: glass, 40px tall, min-width 52px, 12.5px weight 600, text "PL"/"EN".
   - Theme button: glass circle, 40×40, 20px icon. It shows a **filled crescent moon with two small stars** in light mode and a **sun with a filled centre** in dark mode.
@@ -377,7 +377,7 @@ body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);font:400 
 h1,h2{text-wrap:balance}::selection{background:var(--accent);color:#fff}:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 a{color:inherit}button{font:inherit;color:inherit}
 .i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.logo{width:22px;height:22px;flex:none;fill:currentColor}
+.logo{width:26px;height:26px;flex:none;fill:currentColor}
 
 /* backdrop */
 .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -398,7 +398,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 /* shell + header */
 .shell{width:min(100% - 32px,540px);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 0 max(36px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
-.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font:680 19px/1 var(--font-display);letter-spacing:-.03em}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font:680 22px/1 var(--font-display);letter-spacing:-.03em}
 .brand .logo{transform:translateY(.11em)}
 .top-actions{display:flex;align-items:center;gap:8px}
 .hbtn{height:40px;min-width:40px;padding:0 14px;border:0;border-radius:999px;display:inline-grid;place-items:center;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text);transition:transform .3s var(--spring)}
