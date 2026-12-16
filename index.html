@@ -653,9 +653,10 @@ html.vt-theme::view-transition-old(root) {
    and holds the backdrop still. */
 html.lite .track { animation: none; }
 /* calm (Firefox, set by inpriv-ui.js): Firefox redraws every backdrop blur
-   whenever anything behind it moves, so the codes hold still there; the
-   glass keeps its blur */
-html.calm .track { animation: none; }
+   whenever anything behind it moves, so under frosted glass the codes hold
+   still there. Clear glass only has a 2px blur to redraw, so they keep
+   moving, and the frame check still drops slow devices to lite. */
+html.calm:not(.liquid) .track { animation: none; }
 html.lite *, html.lite *::before, html.lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.lite .glass { background: var(--bg); background: color-mix(in srgb, var(--bg) 86%, var(--text) 7%); }
 html.lite .glass::after { display: none; }
