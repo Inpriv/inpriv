@@ -120,7 +120,7 @@ Weights are unusual on purpose (550, 650, 660, 680). Keep them. Never use weight
 
 - **Shell:** `width: min(100% - 32px, 540px)` centred; on ≥640px screens `min(100% - 32px, 720px)`. Vertical padding `max(18px, safe-area-top)` top and `max(36px, safe-area-bottom)` bottom. Flex column with `gap: 20px`.
 - **Header (`.top`):** min-height 44px; brand left, actions right (`gap: 8px`).
-- **Hero:** flex column, `gap: 12px`, padding `22px 2px 4px` (10px top on phones).
+- **Hero:** flex column, `gap: 12px`, padding `14px 2px 4px` (4px top on phones), so the eyebrow sits 24px below the header on phones and 34px on wider screens. An empty notice slot above the hero must not take a gap of its own: `#bannerSlot:empty { display: none; }`.
 - **Card grid (`.choices`):** `display: grid; gap: 14px`; two columns at ≥640px.
 - **Spacing scale:** 2, 4, 6, 8, 10, 12, 14, 16, 20, 22px. Nothing larger than 22px inside components.
 - **Radii:** cards 32px (28px phones), notes/FAQ 20px, tiles 14px, pills/buttons/badges `999px`.
@@ -133,7 +133,7 @@ Weights are unusual on purpose (550, 650, 660, 680). Keep them. Never use weight
 
 A fixed layer behind everything:
 
-1. **Ticker:** two rows of **huge** (`800 clamp(150px, 34vh, 380px)/.82 var(--font-display)`, `letter-spacing: -.05em`) random 4-character codes (alphabet `abcdefghjkmnpqrstuvwxyz23456789`, 6 codes per row) in `--ticker-clear`. The rows drift horizontally: row 1 over 150s, row 2 over 190s in reverse, infinite and linear, using `translate3d(-50%,0,0)` on a track holding the text twice. Rows are spread with `display:grid; align-content: space-evenly`.
+1. **Ticker:** two rows of **huge** (`800 clamp(150px, 34vh, 380px)/.82 var(--font-display)`, `letter-spacing: -.05em`) random 4-character codes (alphabet `abcdefghjkmnpqrstuvwxyz23456789`, 6 codes per row) in `--ticker-clear`. The rows drift horizontally: row 1 over 150s, row 2 over 190s in reverse, infinite and linear, using `translate3d(-50%,0,0)` on a track holding the text twice. Each track gets `filter: blur(2.5px)`, so the codes read as soft shapes and never compete with text drawn over them (put the blur on the moving track, not its parent, so the compositor applies it). Rows are spread with `display:grid; align-content: space-evenly`.
 2. **Grain:** an `feTurbulence` noise SVG as a data-URI background at `opacity: .06`.
 
 The ticker is what makes the glass visible. Without it the glass reads as flat grey. Pause the drift (`animation-play-state: paused`) while the user drags a control.
@@ -185,6 +185,7 @@ Apply glass to: cards, the note, FAQ rows, header buttons (language pill, theme 
 - **Actions:**
   - Language pill: glass, 40px tall, min-width 52px, 12.5px weight 600, text "PL"/"EN".
   - Theme button: glass circle, 40×40, 20px icon. It shows a **filled crescent moon with two small stars** in light mode and a **sun with a filled centre** in dark mode.
+  - Header controls share one size: 40px with a mouse, 44px on touch screens (`pointer: coarse`). Icons in them use `--text`.
   - Both buttons press to `scale(.88)` with a spring.
 
 ### Card (`.choice`)
@@ -369,7 +370,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 /* backdrop */
 .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .ticker{position:absolute;inset:0;display:grid;align-content:space-evenly;color:var(--ticker-clear);font:800 clamp(150px,34vh,380px)/.82 var(--font-display);letter-spacing:-.05em;white-space:nowrap;user-select:none}
-.track{display:flex;width:max-content;animation:ticker 150s linear infinite;will-change:transform}
+.track{display:flex;width:max-content;animation:ticker 150s linear infinite;will-change:transform;filter:blur(2.5px)}
 .track:nth-child(2){animation-duration:190s;animation-direction:reverse}
 .track span{padding-right:.3em}
 @keyframes ticker{to{transform:translate3d(-50%,0,0)}}
@@ -391,9 +392,10 @@ a{color:inherit}button{font:inherit;color:inherit}
 .hbtn{height:40px;min-width:40px;padding:0 14px;border:0;border-radius:999px;display:inline-grid;place-items:center;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text);transition:transform .3s var(--spring)}
 .hbtn:active{transform:scale(.88)}
 .hbtn.round{width:40px;padding:0}.hbtn .i{width:20px;height:20px}
+@media (pointer:coarse){.hbtn{height:44px;min-width:44px}.hbtn.round{width:44px}}
 
 /* hero */
-.hero{display:flex;flex-direction:column;gap:12px;padding:22px 2px 4px}
+.hero{display:flex;flex-direction:column;gap:12px;padding:14px 2px 4px}
 .eyebrow{margin:0;color:var(--text-3);font-size:12px;font-weight:650;letter-spacing:.12em;text-transform:uppercase}
 .hero h1{margin:0;font:660 clamp(30px,7vw,42px)/1.08 var(--font-display);letter-spacing:-.035em}
 .hero h1 span{color:var(--text-3)}
@@ -442,7 +444,7 @@ footer a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:
 footer a:hover{background:var(--fill-2);color:var(--text)}
 
 @media (min-width:640px){.shell{width:min(100% - 32px,720px)}.choices{grid-template-columns:1fr 1fr}.choice{grid-template-rows:auto 1fr auto auto}}
-@media (max-width:560px){.hero{padding-top:10px}.hero p{font-size:15px}.choice{gap:12px;padding:16px 16px 16px 14px;border-radius:28px}.choice p,.choice .btn{display:none}.go{display:block}.pill{height:28px;padding:0 10px;font-size:12.5px}.note{font-size:13px}footer a{padding:0 4px}}
+@media (max-width:560px){.hero{padding-top:4px}.hero p{font-size:15px}.choice{gap:12px;padding:16px 16px 16px 14px;border-radius:28px}.choice p,.choice .btn{display:none}.go{display:block}.pill{height:28px;padding:0 10px;font-size:12.5px}.note{font-size:13px}footer a{padding:0 4px}}
 
 /* motion */
 .reveal{animation:rise .6s var(--out) backwards}
@@ -592,7 +594,8 @@ glass.forEach(function(t){ro.observe(t)});
 ## 14. Checklist before delivering
 
 - [ ] Every colour comes from a token. Both themes look right, and the theme button animates.
-- [ ] The backdrop ticker is visible through every glass surface, and the glass is clear and bends at the edges in Chrome.
+- [ ] The backdrop ticker is softly blurred and visible through every glass surface, and the glass is clear and bends at the edges in Chrome.
+- [ ] Header controls are the same size (40px, or 44px on touch), and the eyebrow sits about 24px under the header on phones.
 - [ ] H1 is two lines, with the second in `--text-3`, and there's an eyebrow above it.
 - [ ] Cards: tile + title + caption + pills. On phones they're compact, with a chevron and the whole card as the link.
 - [ ] Radii: 32 for cards, 20 for rows, 14 for tiles, 999 for pills and buttons.
