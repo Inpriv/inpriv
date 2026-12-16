@@ -708,7 +708,8 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
   }
   @keyframes fade-in { to { opacity: 1; } }
 
-  .hero { display: flex; flex-direction: column; gap: 12px; padding: 22px 2px 4px; }
+  #bannerSlot:empty { display: none; } /* no notice: don't leave a gap above the hero */
+  .hero { display: flex; flex-direction: column; gap: 12px; padding: 14px 2px 4px; }
   .eyebrow {
     margin: 0; color: var(--text-3);
     font-size: 12px; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase;
@@ -828,7 +829,7 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
     footer nav { flex-wrap: nowrap; gap: 2px; }
     footer a { gap: 4px; padding: 0 3px; white-space: nowrap; }
     footer .i { width: 16px; height: 16px; }
-    .hero { padding-top: 10px; }
+    .hero { padding-top: 4px; }
     .hero p { font-size: 15px; }
     .choice { gap: 12px; padding: 16px 16px 16px 14px; border-radius: 28px; }
     .choice p, .choice .btn { display: none; }
