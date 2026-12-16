@@ -419,6 +419,19 @@
     if (lensQueue.length) setTimeout(flushLens, 0);
     else lensFlushing = false;
   }
+  // a panel added near the screen gets its lens at once, before it first
+  // paints, when its map is already drawn (a re-rendered list row) or small;
+  // otherwise it shows the plain blur until its turn in the queue
+  function primeLens(el) {
+    var rect = el.getBoundingClientRect(), margin = innerHeight / 2;
+    if (!rect.width || rect.bottom < -margin || rect.top > innerHeight + margin) return;
+    el._lensNear = true;
+    var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    var r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    // small maps (a list row is ~6k map pixels) cost well under a millisecond
+    if (lensMaps.has(w + 'x' + h + 'x' + r) || w * h * LENS_RES * LENS_RES < 20000) drawLens(el);
+    else queueLens(el);
+  }
   function redrawLenses() {
     lensEls.forEach(function (el) { if (el._lens || el._lensDirty) queueLens(el); });
   }
@@ -459,7 +472,7 @@
         if (e.isIntersecting && e.target._lensDirty) queueLens(e.target);
       });
     }, { rootMargin: '50% 0px' });
-    var watch = function (el) { lensEls.add(el); io.observe(el); ro.observe(el); };
+    var watch = function (el) { lensEls.add(el); io.observe(el); ro.observe(el); primeLens(el); };
     var each = function (node, fn) {
       if (node.nodeType !== 1) return;
       if (node.classList.contains('glass')) fn(node);
