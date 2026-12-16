@@ -242,6 +242,15 @@ A glass row with radius 20 and padding `14px 16px`. Info icon in `--text-3` on t
 - Draw the lens contents on a `<canvas>` by ray-mapping each pixel through a rounded-rect lens. Hide the real track under the lens with a CSS mask.
 - Value is continuous (step 0.1) and updates once per frame.
 
+### Loading state
+Loading is glass too, never a dark solid box.
+- **Card:** a `glass` panel (radius 24, padding 18px) that the backdrop shows and bends through.
+- **Header row:** a 36px tile (`--fill-3`, icon in `--text`), a title in `--text` (14px, weight 600), one line in `--text-2` (12.5px), and a small spinner in `--text-2` on the right.
+- **Placeholder rows:** 64px tall, radius 18, `--fill-2`, each with a 34px circle and two 8px bars in `color-mix(in srgb, var(--text) 22%, transparent)` (55% and 82% wide).
+- **Pulse:** the rows breathe between opacity .7 and 1 (1.5s, `ease-in-out`, alternate). They stay still with reduced motion.
+- **Toolbar stand-ins:** 48px capsules in `--fill-2` with the specular rim (`inset 0 1px .5px var(--spec), inset 0 0 0 1px var(--hairline)`).
+- **Inside another panel** (e.g. a message body that is decrypting), drop the card's glass so glass never stacks on glass.
+
 ### Toast
 A glass capsule at the bottom centre, min-height 44px, 14px weight 550. Enter `translateY(18px) scale(.94)` → 0 with a spring; leave fading down.
 
