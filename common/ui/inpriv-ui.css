@@ -27,6 +27,7 @@
   --danger: #ff5f57;
   --danger-glow: rgb(255 95 87 / 0.14);
   --ticker: rgb(255 255 255 / 0.035);
+  --ticker-clear: rgb(255 255 255 / 0.1);
   --scrim: rgb(12 12 11 / 0.35);
 
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -68,6 +69,7 @@
     --danger: #d63a32;
     --danger-glow: rgb(214 58 50 / 0.12);
     --ticker: rgb(20 20 18 / 0.045);
+  --ticker-clear: rgb(20 20 18 / 0.11);
     --scrim: rgb(235 233 228 / 0.35);
   }
 }
@@ -96,6 +98,7 @@
   --danger: #d63a32;
   --danger-glow: rgb(214 58 50 / 0.12);
   --ticker: rgb(20 20 18 / 0.045);
+  --ticker-clear: rgb(20 20 18 / 0.11);
   --scrim: rgb(235 233 228 / 0.35);
 }
 
@@ -176,6 +179,28 @@ button, .btn, .icon-btn, [role="tab"], [role="switch"] { user-select: none; -web
   transition: opacity 0.6s;
 }
 .glass-sm { box-shadow: inset 0 1px 0.5px var(--spec), var(--shadow-sm); }
+
+/* clear glass: pages opt in with <html class="liquid">. The glass loses its
+   frost and tint and lets the backdrop codes through; inpriv-ui.js gives it
+   a lens (backdrop-filter: url(#…)) that bends the codes at the rounded
+   edge. Browsers without SVG backdrop filters keep a light blur. */
+.liquid .ticker { color: var(--ticker-clear); }
+.liquid .glass {
+  background: rgb(255 255 255 / 0.03);
+  -webkit-backdrop-filter: blur(2px) saturate(160%);
+  backdrop-filter: blur(2px) saturate(160%);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.45),
+    inset 1.5px 2px 1px -1px var(--spec),
+    inset -1.5px -2px 1px -1px var(--spec),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--spec) 45%, transparent),
+    inset 0 0 26px -6px color-mix(in srgb, var(--spec) 35%, transparent),
+    var(--shadow-sm);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid .ticker { color: var(--ticker); }
+  .liquid .glass { background: var(--glass-tint); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+}
 
 /* ── shell + header ───────────────────────────────────────────────────── */
 .shell {
