@@ -1,5 +1,12 @@
 # Changelog
 
+## 16 December 2026
+
+- Clear glass on inpriv.xyz, Mail and Temp: panels lose their frost and bend the backdrop at the rounded edge, with a faint rainbow rim, in Chromium browsers. Other browsers keep a light blur; lite mode and reduced transparency keep solid or frosted panels.
+- The backdrop codes are easier to see behind clear glass, and the theme button is a glass control next to the Inpriv ID badge and the app switcher.
+- New sun and moon icons. On inpriv.xyz the note and the questions are glass, and questions open with a softer spring.
+- Add DESIGN.md, the reference for the design system.
+
 ## 9 November 2026
 
 - Load older Mail in pages of 200 messages, including messages with matching timestamps.

@@ -27,7 +27,7 @@ Folders starting with a dot are ordinary project folders.
 
 ## Design
 
-Every page inlines the shared UI core from `common/ui/` (`inpriv-ui.css`, `inpriv-ui.js`): ink-and-paper colours with one warm accent, glass panels, system fonts, inline SVG icons and spring motion. Use the tokens (`--bg`, `--text`, `--text-2`, `--text-3`, `--fill*`, `--well`, `--hairline`, `--accent`, `--danger`). Dark is the default; light follows the system.
+Every page inlines the shared UI core from `common/ui/` (`inpriv-ui.css`, `inpriv-ui.js`): ink-and-paper colours with one warm accent, glass panels, system fonts, inline SVG icons and spring motion. [DESIGN.md](DESIGN.md) is the full reference. Pages with `<html class="liquid">` use clear glass that bends the backdrop at its edges; new pages should opt in. Use the tokens (`--bg`, `--text`, `--text-2`, `--text-3`, `--fill*`, `--well`, `--hairline`, `--accent`, `--danger`). Dark is the default; light follows the system.
 
 | Token | Dark | Light |
 |---|---|---|
