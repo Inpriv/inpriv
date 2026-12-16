@@ -170,9 +170,21 @@ Every surface gets the class `glass`. A surface is built from these layers:
 In this repo the lens is `bindLens()` in `common/ui/inpriv-ui.js`; it picks up `.glass` elements added later (toasts, sheets) and removes their filters when they leave the page.
 
 **Performance rules for the lens:**
-- Generate the displacement map once per element size, and cache it by `w×h×radius`.
+- The moving codes are almost the whole cost: every lens behind them is filtered again each time they move. Drive the drift with `steps()` so it moves about 1px per step, 30 times a second (`steps(4500)` over 150s, `steps(5700)` over 190s), not every frame.
+- Draw displacement maps at **half resolution** and let `feImage` stretch them (they are smooth, so nothing is lost). Cache them by `w×h×radius`.
+- Build a lens only when its panel comes within half a screen of the viewport (`IntersectionObserver`), and draw maps a few at a time (about 8ms per task), so a page full of panels never blocks a tap.
 - When an element **resizes during an animation**, only stretch the existing filter (update the `width`/`height` attributes). Rebuild the map 160ms after resizing stops.
 - Never regenerate maps inside a `requestAnimationFrame` loop.
+
+**Performance tiers** (`inpriv-ui.js`, kept per device for 7 days in `localStorage` as `inpriv_perf_v2`):
+
+| Tier | What changes | Chosen when |
+|---|---|---|
+| full | Lens with rainbow rim (three displacements); codes step 30×/s | Default |
+| simple (`html.lens-simple`) | One displacement, no rim; codes step 20×/s | ≤4 GB memory or ≤4 cores, or a median frame over 18ms |
+| lite (`html.lite`) | No backdrop filters, solid panels, still codes | ≤2 GB or ≤2 cores or Data Saver, or a median frame over 24ms |
+
+The frame check runs 2.5s after load for 2s and steps down one tier at a time, checking again after each step.
 
 Apply glass to: cards, the note, FAQ rows, header buttons (language pill, theme button), toasts and sheets.
 
@@ -308,7 +320,7 @@ Easing tokens:
 
 - **Theme:** use the system theme until the user taps the toggle. Store the choice in `localStorage` (`<brand>_theme`) and set it on `html[data-theme]`.
 - **Language:** the default comes from `navigator.languages[0]`. It is the second language when that starts with the language's code (e.g. `pl`), otherwise English. The toggle shows the *other* language's code and stores the choice. Keep translations in `data-<lang>` attributes and swap `innerHTML`, so inline links survive. Update `html[lang]`.
-- **Weak devices:** with ≤2 GB memory, ≤2 cores or Data Saver, add `html.lite`. This stops the ticker and replaces glass with a solid `color-mix(in srgb, var(--bg) 86%, var(--text) 7%)`.
+- **Weak devices:** see the performance tiers in §6. Lite stops the ticker and replaces glass with a solid `color-mix(in srgb, var(--bg) 86%, var(--text) 7%)`.
 - **No tracking:** no analytics, no third-party requests, no external fonts.
 
 ---
@@ -370,8 +382,8 @@ a{color:inherit}button{font:inherit;color:inherit}
 /* backdrop */
 .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .ticker{position:absolute;inset:0;display:grid;align-content:space-evenly;color:var(--ticker-clear);font:800 clamp(150px,34vh,380px)/.82 var(--font-display);letter-spacing:-.05em;white-space:nowrap;user-select:none}
-.track{display:flex;width:max-content;animation:ticker 150s linear infinite;will-change:transform;filter:blur(2.5px)}
-.track:nth-child(2){animation-duration:190s;animation-direction:reverse}
+.track{display:flex;width:max-content;animation:ticker 150s steps(4500) infinite;will-change:transform;filter:blur(2.5px)}
+.track:nth-child(2){animation-duration:190s;animation-direction:reverse;animation-timing-function:steps(5700)}
 .track span{padding-right:.3em}
 @keyframes ticker{to{transform:translate3d(-50%,0,0)}}
 .grain{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
