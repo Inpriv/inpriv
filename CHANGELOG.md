@@ -6,6 +6,7 @@
 - The backdrop codes are easier to see behind clear glass, and the theme button is a glass control next to the Inpriv ID badge and the app switcher.
 - New sun and moon icons. On inpriv.xyz the note and the questions are glass, and questions open with a softer spring.
 - Add DESIGN.md, the reference for the design system.
+- Faster clear glass on every device: a simple tier without the rainbow rim for mid-range devices and slow frames, half-resolution lens maps drawn only for panels near the screen and a few at a time, and backdrop codes that step 30 times a second. Every device checks its tier again once.
 
 ## 9 November 2026
 

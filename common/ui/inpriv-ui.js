@@ -226,54 +226,99 @@
     }, { passive: true });
   }
 
-  // ── lite mode for weaker devices ───────────────────────────────────────
-  // Device hints (2 GB of memory or less, 2 cores or fewer, Data Saver)
-  // switch it on at once; otherwise a 2 s frame-time check after the page
-  // settles does (median frame over 24 ms = under ~42 fps). The result is
-  // remembered on the device for 7 days.
-  var PERF_KEY = 'inpriv_perf';
-  function setLite(on) {
-    doc.documentElement.classList.toggle('lite', !!on);
-    try { localStorage.setItem(PERF_KEY, JSON.stringify({ lite: !!on, until: Date.now() + 7 * 864e5 })); } catch (e) {}
+  // ── performance tiers ──────────────────────────────────────────────────
+  // Clear glass is the expensive part: the backdrop codes move, so every
+  // panel's lens is filtered again each time they step. Three tiers:
+  //   full    lens with a rainbow rim (three displacements per panel)
+  //   simple  the same lens without the rim (one displacement), and the
+  //           codes step 20 times a second instead of 30 (html.lens-simple)
+  //   lite    no backdrop filters, solid panels, still codes (html.lite)
+  // Device hints pick the starting tier: 2 GB of memory or 2 cores or Data
+  // Saver start at lite, 4 GB or 4 cores at simple. A frame-time check after
+  // the page settles then steps down one tier at a time and checks again:
+  // a median frame over 18 ms (under ~55 fps) drops the rim, over 24 ms
+  // (under ~42 fps) drops to lite. The result is kept on the device for 7
+  // days. Pages without clear glass only have the lite step.
+  // v2: verdicts from before clear glass don't count, so every device checks again
+  var PERF_KEY = 'inpriv_perf_v2';
+  try { localStorage.removeItem('inpriv_perf'); } catch (e) {}
+  var lensTier = 'full', lensOn = false;
+  function savePerf() {
+    var v = { lite: root.classList.contains('lite'), lens: lensTier, until: Date.now() + 7 * 864e5 };
+    try { localStorage.setItem(PERF_KEY, JSON.stringify(v)); } catch (e) {}
   }
-  function detectLite() {
-    if (/Firefox\//.test(navigator.userAgent)) doc.documentElement.classList.add('calm');
+  function setLite(on) {
+    root.classList.toggle('lite', !!on);
+    savePerf();
+  }
+  function setLensTier(tier) {
+    if (tier === lensTier) return;
+    lensTier = tier;
+    root.classList.toggle('lens-simple', tier === 'simple');
+    redrawLenses();
+    savePerf();
+  }
+  function medianFrame(span, done) {
+    var times = [], last = 0, end = 0;
+    requestAnimationFrame(function tick(now) {
+      if (last) times.push(now - last);
+      last = now;
+      if (!end) end = now + span;
+      if (now < end && !doc.hidden) { requestAnimationFrame(tick); return; }
+      if (times.length < 20) { done(null); return; } // hidden or throttled: no verdict
+      times.sort(function (a, b) { return a - b; });
+      done(times[times.length >> 1]);
+    });
+  }
+  function checkFrames(delay) {
+    setTimeout(function () {
+      if (doc.hidden) return;
+      medianFrame(2000, function (m) {
+        if (m === null) return;
+        if (lensOn && lensTier === 'full' && m > 18) { setLensTier('simple'); checkFrames(1500); return; }
+        if (m > 24) { setLite(true); return; }
+        savePerf();
+      });
+    }, delay);
+  }
+  function detectTier() {
+    if (/Firefox\//.test(navigator.userAgent)) root.classList.add('calm');
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(PERF_KEY) || 'null'); } catch (e) {}
-    if (saved && saved.until > Date.now()) { doc.documentElement.classList.toggle('lite', !!saved.lite); return; }
+    if (saved && saved.until > Date.now()) {
+      root.classList.toggle('lite', !!saved.lite);
+      lensTier = saved.lens === 'simple' ? 'simple' : 'full';
+      root.classList.toggle('lens-simple', lensTier === 'simple');
+      return;
+    }
     var n = navigator, c = n.connection || {};
     if ((n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) || c.saveData === true) {
       setLite(true);
       return;
     }
-    setTimeout(function () {
-      if (doc.hidden) return;
-      var times = [], last = 0, end = 0;
-      requestAnimationFrame(function tick(now) {
-        if (last) times.push(now - last);
-        last = now;
-        if (!end) end = now + 2000;
-        if (now < end && !doc.hidden) { requestAnimationFrame(tick); return; }
-        if (times.length < 20) return; // tab hidden or throttled: no verdict
-        times.sort(function (a, b) { return a - b; });
-        setLite(times[times.length >> 1] > 24);
-      });
-    }, 2500);
+    if ((n.deviceMemory && n.deviceMemory <= 4) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4)) {
+      lensTier = 'simple';
+      root.classList.add('lens-simple');
+    }
+    checkFrames(2500);
   }
 
   // ── clear glass: lens ──────────────────────────────────────────────────
   // On pages with <html class="liquid">, every .glass gets its own SVG filter
-  // as backdrop-filter. A displacement map drawn once per size magnifies the
-  // middle slightly and pulls the backdrop inward along the rounded edge, so
-  // the codes behind bend like they would under a thick lens; red, green and
+  // as backdrop-filter. A displacement map magnifies the middle slightly and
+  // pulls the backdrop inward along the rounded edge, so the codes behind
+  // bend like they would under a thick lens; at the full tier red, green and
   // blue are displaced by slightly different amounts for a faint rainbow
   // rim. Only Chromium takes url() in backdrop-filter; elsewhere the CSS blur
-  // in inpriv-ui.css stays. While an element resizes (an opening question,
-  // a growing card) the existing map is stretched and redrawn once it
-  // settles, so animations never wait on a canvas.
+  // in inpriv-ui.css stays.
+  // Cost control: maps are smooth, so they are drawn at half resolution and
+  // stretched; panels get a lens only once they come near the viewport; and
+  // while a panel resizes (an opening question, a growing card) its map is
+  // stretched and redrawn once the size settles.
   var LENS_RANGE = 120;   // px covered by a map value of 0..255
   var LENS_MAG = 0.07;    // centre magnification
-  var lensMaps = new Map(), lensSvg = null, lensSeq = 0, lensTimers = new WeakMap();
+  var LENS_RES = 0.5;     // map resolution relative to the panel
+  var lensMaps = new Map(), lensSvg = null, lensSeq = 0, lensTimers = new WeakMap(), lensEls = new Set();
   var SVG_NS = 'http://www.w3.org/2000/svg';
   function svgEl(name, attrs) {
     var el = doc.createElementNS(SVG_NS, name);
@@ -292,13 +337,16 @@
       var qx = Math.abs(x) - hw, qy = Math.abs(y) - hh;
       return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
     }
+    var mw = Math.max(8, Math.ceil(w * LENS_RES)), mh = Math.max(8, Math.ceil(h * LENS_RES));
+    var sx = w / mw, sy = h / mh;
     var canvas = doc.createElement('canvas');
-    canvas.width = w; canvas.height = h;
-    var ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+    canvas.width = mw; canvas.height = mh;
+    var ctx = canvas.getContext('2d'), img = ctx.createImageData(mw, mh), d = img.data;
     var k = 255 / LENS_RANGE;
-    for (var j = 0, i4 = 0; j < h; j++) {
-      for (var i = 0; i < w; i++, i4 += 4) {
-        var x = i + 0.5 - w / 2, y = j + 0.5 - h / 2;
+    for (var j = 0, i4 = 0; j < mh; j++) {
+      var y = (j + 0.5) * sy - h / 2;
+      for (var i = 0; i < mw; i++, i4 += 4) {
+        var x = (i + 0.5) * sx - w / 2;
         var dx = -x * LENS_MAG, dy = -y * LENS_MAG;
         var t = 1 - Math.min(1, Math.max(0, -sd(x, y) / band));
         if (t > 0) {
@@ -319,13 +367,15 @@
     lensMaps.set(key, url);
     return url;
   }
-  // R, G and B each displaced on their own, then put back together
+  // full tier: R, G and B each displaced on their own, then put back together
   var LENS_CHANNELS = [
     ['r', 1.03, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
     ['g', 1, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
     ['b', 0.97, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']
   ];
   function drawLens(el) {
+    if (!el._lensNear) { el._lensDirty = true; return; }
+    el._lensDirty = false;
     var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
     if (!w || !h || root.classList.contains('lite')) return;
     var f = el._lens;
@@ -341,54 +391,86 @@
     f.setAttribute('height', h);
     var r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     f.appendChild(svgEl('feImage', { href: lensMap(w, h, r), x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' }));
-    LENS_CHANNELS.forEach(function (c) {
-      f.appendChild(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: LENS_RANGE * c[1], xChannelSelector: 'R', yChannelSelector: 'G', result: c[0] + '-moved' }));
-      f.appendChild(svgEl('feColorMatrix', { in: c[0] + '-moved', type: 'matrix', values: c[2], result: c[0] }));
-    });
-    f.appendChild(svgEl('feComposite', { in: 'r', in2: 'g', operator: 'arithmetic', k2: 1, k3: 1, result: 'rg' }));
-    f.appendChild(svgEl('feComposite', { in: 'rg', in2: 'b', operator: 'arithmetic', k2: 1, k3: 1, result: 'rgb' }));
-    // the sum carries three alphas; the backdrop is opaque, so reset it
-    f.appendChild(svgEl('feColorMatrix', { in: 'rgb', type: 'matrix', values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1' }));
+    if (lensTier === 'full') {
+      LENS_CHANNELS.forEach(function (c) {
+        f.appendChild(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: LENS_RANGE * c[1], xChannelSelector: 'R', yChannelSelector: 'G', result: c[0] + '-moved' }));
+        f.appendChild(svgEl('feColorMatrix', { in: c[0] + '-moved', type: 'matrix', values: c[2], result: c[0] }));
+      });
+      f.appendChild(svgEl('feComposite', { in: 'r', in2: 'g', operator: 'arithmetic', k2: 1, k3: 1, result: 'rg' }));
+      f.appendChild(svgEl('feComposite', { in: 'rg', in2: 'b', operator: 'arithmetic', k2: 1, k3: 1, result: 'rgb' }));
+      // the sum carries three alphas; the backdrop is opaque, so reset it
+      f.appendChild(svgEl('feColorMatrix', { in: 'rgb', type: 'matrix', values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1' }));
+    } else {
+      f.appendChild(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: LENS_RANGE, xChannelSelector: 'R', yChannelSelector: 'G' }));
+    }
     f.appendChild(svgEl('feColorMatrix', { type: 'saturate', values: 1.45 }));
     el.style.backdropFilter = 'url(#' + f.id + ')';
   }
+  // maps are drawn a few at a time, ~8 ms per task, so a page full of
+  // panels never blocks a tap on a slow phone
+  var lensQueue = [], lensFlushing = false;
+  function queueLens(el) {
+    if (lensQueue.indexOf(el) < 0) lensQueue.push(el);
+    if (!lensFlushing) { lensFlushing = true; setTimeout(flushLens, 0); }
+  }
+  function flushLens() {
+    var end = performance.now() + 8;
+    while (lensQueue.length && performance.now() < end) drawLens(lensQueue.shift());
+    if (lensQueue.length) setTimeout(flushLens, 0);
+    else lensFlushing = false;
+  }
+  function redrawLenses() {
+    lensEls.forEach(function (el) { if (el._lens || el._lensDirty) queueLens(el); });
+  }
   function stretchLens(el) {
     var f = el._lens;
-    if (!f) { drawLens(el); return; }
+    if (!f) { queueLens(el); return; }
     var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
     f.setAttribute('width', w);
     f.setAttribute('height', h);
     var map = f.firstChild;
     if (map) { map.setAttribute('width', w); map.setAttribute('height', h); }
     clearTimeout(lensTimers.get(el));
-    lensTimers.set(el, setTimeout(function () { drawLens(el); }, 160));
+    lensTimers.set(el, setTimeout(function () { queueLens(el); }, 160));
   }
   function dropLens(el) {
+    lensEls.delete(el);
+    var q = lensQueue.indexOf(el);
+    if (q >= 0) lensQueue.splice(q, 1);
     if (!el._lens) return;
     el._lens.remove();
     el._lens = null;
     el.style.backdropFilter = '';
   }
   function bindLens() {
-    if (!root.classList.contains('liquid') || !/Chrome\//.test(navigator.userAgent) || !window.ResizeObserver) return;
+    if (!root.classList.contains('liquid') || !/Chrome\//.test(navigator.userAgent)) return;
+    if (!window.ResizeObserver || !window.IntersectionObserver) return;
     if (window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+    lensOn = true;
     lensSvg = svgEl('svg', { width: 0, height: 0, 'aria-hidden': 'true' });
     lensSvg.style.position = 'absolute';
     doc.body.appendChild(lensSvg);
     var ro = new ResizeObserver(function (entries) {
       entries.forEach(function (e) { stretchLens(e.target); });
     });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        e.target._lensNear = e.isIntersecting;
+        if (e.isIntersecting && e.target._lensDirty) queueLens(e.target);
+      });
+    }, { rootMargin: '50% 0px' });
+    var watch = function (el) { lensEls.add(el); io.observe(el); ro.observe(el); };
     var each = function (node, fn) {
       if (node.nodeType !== 1) return;
       if (node.classList.contains('glass')) fn(node);
       node.querySelectorAll('.glass').forEach(fn);
     };
-    doc.querySelectorAll('.glass').forEach(function (el) { ro.observe(el); });
+    doc.querySelectorAll('.glass').forEach(watch);
     new MutationObserver(function (recs) {
       recs.forEach(function (rec) {
-        rec.addedNodes.forEach(function (n) { each(n, function (el) { ro.observe(el); }); });
+        rec.addedNodes.forEach(function (n) { each(n, watch); });
         rec.removedNodes.forEach(function (n) {
-          each(n, function (el) { if (!el.isConnected) { ro.unobserve(el); dropLens(el); } });
+          each(n, function (el) { if (!el.isConnected) { io.unobserve(el); ro.unobserve(el); dropLens(el); } });
         });
       });
     }).observe(doc.body, { childList: true, subtree: true });
@@ -675,7 +757,7 @@
   };
 
   function boot() {
-    detectLite();
+    detectTier();
     injectSprite();
     hydrateIcons(doc);
     fillTicker();
