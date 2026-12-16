@@ -188,6 +188,13 @@ button, .btn, .icon-btn, [role="tab"], [role="switch"] { user-select: none; -web
 /* soft enough that the codes never compete with text drawn over them; the
    blur sits on the moving tracks so the compositor handles it */
 .liquid .track { filter: blur(2.5px); }
+/* the codes drift ~30 px a second at most; stepping 30 times a second moves
+   them about 1 px a step, which reads as smooth through the blur and halves
+   how often every lens behind them has to be filtered again */
+.liquid .track { animation-timing-function: steps(4500); }
+.liquid .track:nth-child(2) { animation-timing-function: steps(5700); }
+.liquid.lens-simple .track { animation-timing-function: steps(3000); }
+.liquid.lens-simple .track:nth-child(2) { animation-timing-function: steps(3800); }
 .liquid .glass {
   background: rgb(255 255 255 / 0.03);
   -webkit-backdrop-filter: blur(2px) saturate(160%);
