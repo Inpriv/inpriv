@@ -341,6 +341,7 @@ button, .btn, .icon-btn, [role="tab"], [role="switch"] { user-select: none; -web
 /* ── global notice banner (#bannerSlot, filled from /api/maintenance) ──── */
 /* A direct child of .shell: mode-switch.js keeps it out of the arrival
    animation. The text is set with textContent, never innerHTML. */
+#bannerSlot:empty { display: none; } /* no notice: don't leave a gap under the header */
 .banner {
   display: flex; gap: 10px; align-items: flex-start;
   padding: 12px 16px; border-radius: 20px;
@@ -450,6 +451,7 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 .shell { width: min(100% - 32px, 720px); }
 
 .hero { display: flex; flex-direction: column; gap: 12px; padding: 14px 2px 0; }
+@media (max-width: 560px) { .hero { padding-top: 4px; } }
 .hero h1 { margin: 0; font: 660 clamp(30px, 7vw, 42px)/1.08 var(--font-display); letter-spacing: -0.035em; }
 .hero h1 span { color: var(--text-3); }
 .hero h1.swap { animation: rise 0.5s var(--out) backwards; }

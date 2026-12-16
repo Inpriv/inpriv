@@ -596,6 +596,7 @@ button, .btn, .icon-btn, [role="tab"], [role="switch"] { user-select: none; -web
 /* ── global notice banner (#bannerSlot, filled from /api/maintenance) ──── */
 /* A direct child of .shell: mode-switch.js keeps it out of the arrival
    animation. The text is set with textContent, never innerHTML. */
+#bannerSlot:empty { display: none; } /* no notice: don't leave a gap under the header */
 .banner {
   display: flex; gap: 10px; align-items: flex-start;
   padding: 12px 16px; border-radius: 20px;
@@ -939,7 +940,7 @@ footer a { color: var(--text-2); text-underline-offset: 3px; }
   .actions { grid-template-columns: 1fr; gap: 4px; }
 }
 @media (max-width: 440px) {
-  .hero { padding-top: 6px; }
+  .hero { padding-top: 4px; }
   .card { padding: 18px; border-radius: 28px; }
   .addr { flex-wrap: wrap; padding: 14px; }
   .copy-btn { width: 100%; }
