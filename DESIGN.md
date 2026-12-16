@@ -133,7 +133,7 @@ Weights are unusual on purpose (550, 650, 660, 680). Keep them. Never use weight
 
 A fixed layer behind everything:
 
-1. **Ticker:** two rows of **huge** (`800 clamp(150px, 34vh, 380px)/.82 var(--font-display)`, `letter-spacing: -.05em`) random 4-character codes (alphabet `abcdefghjkmnpqrstuvwxyz23456789`, 6 codes per row) in `--ticker-clear`. The rows drift horizontally: row 1 over 150s, row 2 over 190s in reverse, infinite and linear, using `translate3d(-50%,0,0)` on a track holding the text twice. Each track gets `filter: blur(2.5px)`, so the codes read as soft shapes and never compete with text drawn over them (put the blur on the moving track, not its parent, so the compositor applies it). Rows are spread with `display:grid; align-content: space-evenly`.
+1. **Ticker:** two rows of **huge** (`800 clamp(150px, 34vh, 380px)/.82 var(--font-display)`, `letter-spacing: -.05em`) random 4-character codes (alphabet `abcdefghjkmnpqrstuvwxyz23456789`, 6 codes per row) in `--ticker-clear`. The rows drift horizontally: row 1 over 150s, row 2 over 190s in reverse, infinite and linear, using `translate3d(-50%,0,0)` on a track holding the text twice. The codes stay **crystal clear**: no blur on the backdrop. Clarity is what makes the lens bending visible. Rows are spread with `display:grid; align-content: space-evenly`.
 2. **Grain:** an `feTurbulence` noise SVG as a data-URI background at `opacity: .06`.
 
 The ticker is what makes the glass visible. Without it the glass reads as flat grey. Pause the drift (`animation-play-state: paused`) while the user drags a control.
@@ -250,6 +250,11 @@ Loading is glass too, never a dark solid box.
 - **Pulse:** the rows breathe between opacity .7 and 1 (1.5s, `ease-in-out`, alternate). They stay still with reduced motion.
 - **Toolbar stand-ins:** 48px capsules in `--fill-2` with the specular rim (`inset 0 1px .5px var(--spec), inset 0 0 0 1px var(--hairline)`).
 - **Inside another panel** (e.g. a message body that is decrypting), drop the card's glass so glass never stacks on glass.
+- **One loading card per wait.** When a step finishes and another starts ("Opening…" then "Fetching…"), keep the same card and change its words; rebuilding it makes the screen look like it loads twice. Stand-ins must match the real controls' height exactly (including the taller touch sizes) so nothing shifts when they swap.
+- **Hand-over:** when content arrives, pin the loading card over the list and fade it out (260ms) while the first rows rise in underneath; never leave an empty frame.
+
+### List rows
+Rows in a list (messages, sessions, records) are `glass` too: radius 20, padding `10px 14px 10px 10px`, a 40px avatar circle, a title (15px, weight 600) and two lines in `--text-3`/`--text-2`. Unread or highlighted rows get a slightly stronger fill (`rgb(255 255 255 / .07)` in dark) and keep the glass rim. Rows rise in with a 30ms stagger, only for those on the first screen.
 
 ### Toast
 A glass capsule at the bottom centre, min-height 44px, 14px weight 550. Enter `translateY(18px) scale(.94)` → 0 with a spring; leave fading down.
@@ -391,7 +396,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 /* backdrop */
 .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .ticker{position:absolute;inset:0;display:grid;align-content:space-evenly;color:var(--ticker-clear);font:800 clamp(150px,34vh,380px)/.82 var(--font-display);letter-spacing:-.05em;white-space:nowrap;user-select:none}
-.track{display:flex;width:max-content;animation:ticker 150s steps(4500) infinite;will-change:transform;filter:blur(2.5px)}
+.track{display:flex;width:max-content;animation:ticker 150s steps(4500) infinite;will-change:transform}
 .track:nth-child(2){animation-duration:190s;animation-direction:reverse;animation-timing-function:steps(5700)}
 .track span{padding-right:.3em}
 @keyframes ticker{to{transform:translate3d(-50%,0,0)}}
@@ -615,7 +620,7 @@ glass.forEach(function(t){ro.observe(t)});
 ## 14. Checklist before delivering
 
 - [ ] Every colour comes from a token. Both themes look right, and the theme button animates.
-- [ ] The backdrop ticker is softly blurred and visible through every glass surface, and the glass is clear and bends at the edges in Chrome.
+- [ ] The backdrop ticker is crisp and visible through every glass surface, and the glass is clear and bends at the edges in Chrome.
 - [ ] Header controls are the same size (40px, or 44px on touch), and the eyebrow sits about 24px under the header on phones.
 - [ ] H1 is two lines, with the second in `--text-3`, and there's an eyebrow above it.
 - [ ] Cards: tile + title + caption + pills. On phones they're compact, with a chevron and the whole card as the link.
