@@ -472,9 +472,6 @@ button, .btn, .icon-btn, [role="tab"], [role="switch"] { user-select: none; -web
    a lens (backdrop-filter: url(#…)) that bends the codes at the rounded
    edge. Browsers without SVG backdrop filters keep a light blur. */
 .liquid .ticker { color: var(--ticker-clear); }
-/* soft enough that the codes never compete with text drawn over them; the
-   blur sits on the moving tracks so the compositor handles it */
-.liquid .track { filter: blur(2.5px); }
 /* the codes drift ~30 px a second at most; stepping 30 times a second moves
    them about 1 px a step, which reads as smooth through the blur and halves
    how often every lens behind them has to be filtered again */
@@ -1377,6 +1374,19 @@ footer a { color: var(--text-2); text-underline-offset: 3px; }
     if (lensQueue.length) setTimeout(flushLens, 0);
     else lensFlushing = false;
   }
+  // a panel added near the screen gets its lens at once, before it first
+  // paints, when its map is already drawn (a re-rendered list row) or small;
+  // otherwise it shows the plain blur until its turn in the queue
+  function primeLens(el) {
+    var rect = el.getBoundingClientRect(), margin = innerHeight / 2;
+    if (!rect.width || rect.bottom < -margin || rect.top > innerHeight + margin) return;
+    el._lensNear = true;
+    var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    var r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    // small maps (a list row is ~6k map pixels) cost well under a millisecond
+    if (lensMaps.has(w + 'x' + h + 'x' + r) || w * h * LENS_RES * LENS_RES < 20000) drawLens(el);
+    else queueLens(el);
+  }
   function redrawLenses() {
     lensEls.forEach(function (el) { if (el._lens || el._lensDirty) queueLens(el); });
   }
@@ -1417,7 +1427,7 @@ footer a { color: var(--text-2); text-underline-offset: 3px; }
         if (e.isIntersecting && e.target._lensDirty) queueLens(e.target);
       });
     }, { rootMargin: '50% 0px' });
-    var watch = function (el) { lensEls.add(el); io.observe(el); ro.observe(el); };
+    var watch = function (el) { lensEls.add(el); io.observe(el); ro.observe(el); primeLens(el); };
     var each = function (node, fn) {
       if (node.nodeType !== 1) return;
       if (node.classList.contains('glass')) fn(node);

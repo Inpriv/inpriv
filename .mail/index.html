@@ -470,9 +470,6 @@ button, .btn, .icon-btn, [role="tab"], [role="switch"] { user-select: none; -web
    a lens (backdrop-filter: url(#…)) that bends the codes at the rounded
    edge. Browsers without SVG backdrop filters keep a light blur. */
 .liquid .ticker { color: var(--ticker-clear); }
-/* soft enough that the codes never compete with text drawn over them; the
-   blur sits on the moving tracks so the compositor handles it */
-.liquid .track { filter: blur(2.5px); }
 /* the codes drift ~30 px a second at most; stepping 30 times a second moves
    them about 1 px a step, which reads as smooth through the blur and halves
    how often every lens behind them has to be filtered again */
@@ -924,7 +921,9 @@ html, body { overscroll-behavior-y: contain; }
 .search-bar input::placeholder { color: var(--text-3); }
 .filter-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-.msg-list { display: flex; flex-direction: column; gap: 8px; }
+.msg-list { position: relative; display: flex; flex-direction: column; gap: 8px; }
+/* the loading card fades out over the first cards instead of vanishing */
+.msg-list > .mail-loading.leaving { position: absolute; inset: 0 0 auto; z-index: 1; pointer-events: none; }
 .msg-card {
   display: flex; align-items: center; gap: 12px;
   padding: 10px 14px 10px 10px; border-radius: 20px;
@@ -940,7 +939,8 @@ html, body { overscroll-behavior-y: contain; }
 .msg-card.still { animation: none; }
 .msg-card { content-visibility: auto; contain-intrinsic-size: auto 66px; }
 .msg-card:active { transform: scale(0.985); }
-.msg-card.unread { background: var(--fill-2); box-shadow: inset 0 1px 0.5px var(--spec), inset 0 0 0 1px var(--hairline); }
+html:not(.liquid) .msg-card.unread { background: var(--fill-2); box-shadow: inset 0 1px 0.5px var(--spec), inset 0 0 0 1px var(--hairline); }
+.liquid .msg-card.unread { background: rgb(255 255 255 / 0.07); }
 .msg-body-meta { flex: 1; min-width: 0; }
 .msg-top-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .msg-peer-name { font-size: 14.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1291,6 +1291,8 @@ html .bottom-nav.glass {
 .mail-opening-toolbar { height: 106px; display: flex; flex-direction: column; gap: 10px; }
 .mail-opening-toolbar i { display: block; height: 48px; border-radius: 999px; background: var(--fill-2); box-shadow: inset 0 1px 0.5px var(--spec), inset 0 0 0 1px var(--hairline); }
 .mail-opening-toolbar i + i { width: 230px; max-width: 80%; }
+/* same height as the real toolbar, whose filter row grows to 52px for touch */
+@media (pointer: coarse) { .mail-opening-toolbar { height: 110px; } .mail-opening-toolbar i + i { height: 52px; } }
 .mail-loading { padding: 18px; border-radius: 24px; }
 .mail-loading:not(.glass) { background: color-mix(in srgb, var(--bg) 90%, var(--text) 7%); box-shadow: inset 0 0 0 1px var(--hairline); }
 .mail-loading-label { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
@@ -1755,6 +1757,19 @@ html .bottom-nav.glass {
     if (lensQueue.length) setTimeout(flushLens, 0);
     else lensFlushing = false;
   }
+  // a panel added near the screen gets its lens at once, before it first
+  // paints, when its map is already drawn (a re-rendered list row) or small;
+  // otherwise it shows the plain blur until its turn in the queue
+  function primeLens(el) {
+    var rect = el.getBoundingClientRect(), margin = innerHeight / 2;
+    if (!rect.width || rect.bottom < -margin || rect.top > innerHeight + margin) return;
+    el._lensNear = true;
+    var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    var r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    // small maps (a list row is ~6k map pixels) cost well under a millisecond
+    if (lensMaps.has(w + 'x' + h + 'x' + r) || w * h * LENS_RES * LENS_RES < 20000) drawLens(el);
+    else queueLens(el);
+  }
   function redrawLenses() {
     lensEls.forEach(function (el) { if (el._lens || el._lensDirty) queueLens(el); });
   }
@@ -1795,7 +1810,7 @@ html .bottom-nav.glass {
         if (e.isIntersecting && e.target._lensDirty) queueLens(e.target);
       });
     }, { rootMargin: '50% 0px' });
-    var watch = function (el) { lensEls.add(el); io.observe(el); ro.observe(el); };
+    var watch = function (el) { lensEls.add(el); io.observe(el); ro.observe(el); primeLens(el); };
     var each = function (node, fn) {
       if (node.nodeType !== 1) return;
       if (node.classList.contains('glass')) fn(node);
@@ -3735,6 +3750,9 @@ function renderDashboard() {
   renderFab();
 
   const main = $('#mainView');
+  // keep the card that said "Opening Mail…": it only changes its words, so the
+  // screen doesn't look like it loads twice
+  const opening = main.querySelector(':scope > .mail-loading');
   main.innerHTML = `
     <div class="dash-toolbar">
       <div class="search-bar">
@@ -3762,6 +3780,12 @@ function renderDashboard() {
       ${mailLoading('Fetching your mail…', 'Your inbox will appear here.')}
     </div>
   `;
+
+  if (opening) {
+    opening.querySelector('strong').textContent = 'Fetching your mail…';
+    opening.querySelector('.mail-loading-label div > span').textContent = 'Your inbox will appear here.';
+    $('#messageListArea').replaceChildren(opening);
+  }
 
   $('#searchInput').addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
@@ -3966,9 +3990,21 @@ function updateCounts() {
   renderBottomNav();
 }
 
+// Hands the list from its loading card to whatever replaces it: the card is
+// pinned over the list and fades while the first rows come in underneath.
+function fadeOutLoading(listArea) {
+  const card = listArea.querySelector(':scope > .mail-loading:not(.leaving)');
+  if (!card || !card.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  card.classList.add('leaving');
+  card.removeAttribute('role');
+  card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' })
+    .finished.then(() => card.remove(), () => card.remove());
+}
+
 function renderMessageCards() {
   const listArea = $('#messageListArea');
   if (!listArea) return;
+  fadeOutLoading(listArea);
 
   const targetDir = state.activeTab === 'inbox' ? 'inbound' : 'outbound';
   let filtered = state.messages.filter(m => m.direction === targetDir);
@@ -3988,6 +4024,7 @@ function renderMessageCards() {
   }
 
   if (filtered.length === 0) {
+    const fading = listArea.querySelector(':scope > .mail-loading.leaving');
     listArea.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon">${mkIcon(state.activeTab === 'inbox' ? 'inbox' : 'outbox')}</div>
@@ -3999,6 +4036,7 @@ function renderMessageCards() {
         </div>
       </div>
     `;
+    if (fading) listArea.prepend(fading);
     appendOlderButton(listArea);
     return;
   }
@@ -4008,8 +4046,9 @@ function renderMessageCards() {
   const top = Math.max(0, listArea.getBoundingClientRect().top);
   const onScreen = Math.max(6, Math.ceil((window.innerHeight - top) / 68) + 1);
   const step = Math.min(30, 350 / onScreen);
-  listArea.replaceChildren(...filtered.map((m, i) => {
-    const card = el('div', `msg-card ${m.is_read ? '' : 'unread'}${i < onScreen ? '' : ' still'}`);
+  const leaving = listArea.querySelector(':scope > .mail-loading.leaving');
+  listArea.replaceChildren(...(leaving ? [leaving] : []), ...filtered.map((m, i) => {
+    const card = el('div', `msg-card glass ${m.is_read ? '' : 'unread'}${i < onScreen ? '' : ' still'}`);
     card.dataset.id = m.id;
     if (i < onScreen) card.style.animationDelay = Math.round(i * step) + 'ms';
     const avatar = el('div', 'msg-avatar', initials(peerName(m)));

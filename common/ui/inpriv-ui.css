@@ -185,9 +185,6 @@ button, .btn, .icon-btn, [role="tab"], [role="switch"] { user-select: none; -web
    a lens (backdrop-filter: url(#…)) that bends the codes at the rounded
    edge. Browsers without SVG backdrop filters keep a light blur. */
 .liquid .ticker { color: var(--ticker-clear); }
-/* soft enough that the codes never compete with text drawn over them; the
-   blur sits on the moving tracks so the compositor handles it */
-.liquid .track { filter: blur(2.5px); }
 /* the codes drift ~30 px a second at most; stepping 30 times a second moves
    them about 1 px a step, which reads as smooth through the blur and halves
    how often every lens behind them has to be filtered again */
