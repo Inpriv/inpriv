@@ -845,6 +845,14 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
     .pill .long { display: none; }
     .pill .short { display: inline; }
   }
+  .top-actions .icon-btn.glass { color: var(--text); } /* same ink as the ID badge */
+  /* touch screens: match the theme button beside it (.icon-btn is 44px there) */
+  @media (pointer: coarse) {
+    .badge { height: 44px; }
+  }
+  @media (pointer: coarse) and (max-width: 440px) {
+    .badge { width: 44px; }
+  }
   @media (max-width: 339px) {
     .pill .long-xs { display: none; }
     .pill .short-xs { display: inline; }
