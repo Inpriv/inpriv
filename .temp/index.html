@@ -3,7 +3,7 @@
   Inpriv Temp — disposable email on inpriv.xyz
   Part of Inpriv (https://inpriv.xyz) · Copyright (c) 2026 Inpriv Labs — MIT License
 -->
-<html lang="en">
+<html lang="en" class="liquid">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -314,6 +314,7 @@ html[data-mode-leaving] .fab { opacity: 0; transition: opacity .12s ease; }
   --danger: #ff5f57;
   --danger-glow: rgb(255 95 87 / 0.14);
   --ticker: rgb(255 255 255 / 0.035);
+  --ticker-clear: rgb(255 255 255 / 0.1);
   --scrim: rgb(12 12 11 / 0.35);
 
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -355,6 +356,7 @@ html[data-mode-leaving] .fab { opacity: 0; transition: opacity .12s ease; }
     --danger: #d63a32;
     --danger-glow: rgb(214 58 50 / 0.12);
     --ticker: rgb(20 20 18 / 0.045);
+  --ticker-clear: rgb(20 20 18 / 0.11);
     --scrim: rgb(235 233 228 / 0.35);
   }
 }
@@ -383,6 +385,7 @@ html[data-mode-leaving] .fab { opacity: 0; transition: opacity .12s ease; }
   --danger: #d63a32;
   --danger-glow: rgb(214 58 50 / 0.12);
   --ticker: rgb(20 20 18 / 0.045);
+  --ticker-clear: rgb(20 20 18 / 0.11);
   --scrim: rgb(235 233 228 / 0.35);
 }
 
@@ -463,6 +466,28 @@ button, .btn, .icon-btn, [role="tab"], [role="switch"] { user-select: none; -web
   transition: opacity 0.6s;
 }
 .glass-sm { box-shadow: inset 0 1px 0.5px var(--spec), var(--shadow-sm); }
+
+/* clear glass: pages opt in with <html class="liquid">. The glass loses its
+   frost and tint and lets the backdrop codes through; inpriv-ui.js gives it
+   a lens (backdrop-filter: url(#…)) that bends the codes at the rounded
+   edge. Browsers without SVG backdrop filters keep a light blur. */
+.liquid .ticker { color: var(--ticker-clear); }
+.liquid .glass {
+  background: rgb(255 255 255 / 0.03);
+  -webkit-backdrop-filter: blur(2px) saturate(160%);
+  backdrop-filter: blur(2px) saturate(160%);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.45),
+    inset 1.5px 2px 1px -1px var(--spec),
+    inset -1.5px -2px 1px -1px var(--spec),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--spec) 45%, transparent),
+    inset 0 0 26px -6px color-mix(in srgb, var(--spec) 35%, transparent),
+    var(--shadow-sm);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid .ticker { color: var(--ticker); }
+  .liquid .glass { background: var(--glass-tint); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+}
 
 /* ── shell + header ───────────────────────────────────────────────────── */
 .shell {
@@ -921,8 +946,8 @@ footer a { color: var(--text-2); text-underline-offset: 3px; }
 <body>
 <script id="inpriv-ui-js">
 /* Inpriv UI core — icon sprite, theme, backdrop codes, pointer sheen,
-   liquid pill, app switcher, toast. Source of truth for every page:
-   `node common/ui/sync.mjs` copies it into <script id="inpriv-ui-js">.
+   clear-glass lens, liquid pill, app switcher, toast. Source of truth for
+   every page: `node common/ui/sync.mjs` copies it into <script id="inpriv-ui-js">.
    No network access, no storage beyond the theme choice. */
 (function () {
   'use strict';
@@ -976,8 +1001,8 @@ footer a { color: var(--text-2); text-underline-offset: 3px; }
     clip: '<path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6L15 6.6"/>',
     download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>',
     ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+    sun: '<circle cx="12" cy="12" r="4.2" style="fill:currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M19.5 15.2A7.8 7.8 0 0 1 9 4.6a7.9 7.9 0 1 0 10.5 10.6Z" style="fill:currentColor"/><path d="M16.6 3.4v3.2M15 5h3.2"/><path d="M20.4 8.6v1.8M19.5 9.5h1.8"/>',
     history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
     monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     at: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
@@ -1181,6 +1206,139 @@ footer a { color: var(--text-2); text-underline-offset: 3px; }
         setLite(times[times.length >> 1] > 24);
       });
     }, 2500);
+  }
+
+  // ── clear glass: lens ──────────────────────────────────────────────────
+  // On pages with <html class="liquid">, every .glass gets its own SVG filter
+  // as backdrop-filter. A displacement map drawn once per size magnifies the
+  // middle slightly and pulls the backdrop inward along the rounded edge, so
+  // the codes behind bend like they would under a thick lens; red, green and
+  // blue are displaced by slightly different amounts for a faint rainbow
+  // rim. Only Chromium takes url() in backdrop-filter; elsewhere the CSS blur
+  // in inpriv-ui.css stays. While an element resizes (an opening question,
+  // a growing card) the existing map is stretched and redrawn once it
+  // settles, so animations never wait on a canvas.
+  var LENS_RANGE = 120;   // px covered by a map value of 0..255
+  var LENS_MAG = 0.07;    // centre magnification
+  var lensMaps = new Map(), lensSvg = null, lensSeq = 0, lensTimers = new WeakMap();
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(name, attrs) {
+    var el = doc.createElementNS(SVG_NS, name);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function lensMap(w, h, r) {
+    var key = w + 'x' + h + 'x' + r;
+    if (lensMaps.has(key)) return lensMaps.get(key);
+    r = Math.min(r, w / 2, h / 2);
+    var band = Math.min(44, Math.max(18, Math.min(w, h) * 0.32));
+    var bend = Math.min(30, band * 0.9);
+    var hw = w / 2 - r, hh = h / 2 - r;
+    // signed distance to the rounded rectangle, negative inside
+    function sd(x, y) {
+      var qx = Math.abs(x) - hw, qy = Math.abs(y) - hh;
+      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+    }
+    var canvas = doc.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+    var k = 255 / LENS_RANGE;
+    for (var j = 0, i4 = 0; j < h; j++) {
+      for (var i = 0; i < w; i++, i4 += 4) {
+        var x = i + 0.5 - w / 2, y = j + 0.5 - h / 2;
+        var dx = -x * LENS_MAG, dy = -y * LENS_MAG;
+        var t = 1 - Math.min(1, Math.max(0, -sd(x, y) / band));
+        if (t > 0) {
+          t = t * t * (3 - 2 * t); t *= t;
+          var nx = sd(x + 2, y) - sd(x - 2, y), ny = sd(x, y + 2) - sd(x, y - 2), nl = Math.hypot(nx, ny) || 1;
+          dx -= nx / nl * bend * t;
+          dy -= ny / nl * bend * t;
+        }
+        d[i4] = 128 + dx * k;
+        d[i4 + 1] = 128 + dy * k;
+        d[i4 + 2] = 128;
+        d[i4 + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    if (lensMaps.size > 32) lensMaps.clear();
+    var url = canvas.toDataURL();
+    lensMaps.set(key, url);
+    return url;
+  }
+  // R, G and B each displaced on their own, then put back together
+  var LENS_CHANNELS = [
+    ['r', 1.03, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+    ['g', 1, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+    ['b', 0.97, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']
+  ];
+  function drawLens(el) {
+    var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    if (!w || !h || root.classList.contains('lite')) return;
+    var f = el._lens;
+    if (!f) {
+      f = el._lens = svgEl('filter', {
+        id: 'lens-' + (++lensSeq), x: 0, y: 0,
+        filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB'
+      });
+      lensSvg.appendChild(f);
+    }
+    f.textContent = '';
+    f.setAttribute('width', w);
+    f.setAttribute('height', h);
+    var r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    f.appendChild(svgEl('feImage', { href: lensMap(w, h, r), x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' }));
+    LENS_CHANNELS.forEach(function (c) {
+      f.appendChild(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: LENS_RANGE * c[1], xChannelSelector: 'R', yChannelSelector: 'G', result: c[0] + '-moved' }));
+      f.appendChild(svgEl('feColorMatrix', { in: c[0] + '-moved', type: 'matrix', values: c[2], result: c[0] }));
+    });
+    f.appendChild(svgEl('feComposite', { in: 'r', in2: 'g', operator: 'arithmetic', k2: 1, k3: 1, result: 'rg' }));
+    f.appendChild(svgEl('feComposite', { in: 'rg', in2: 'b', operator: 'arithmetic', k2: 1, k3: 1, result: 'rgb' }));
+    // the sum carries three alphas; the backdrop is opaque, so reset it
+    f.appendChild(svgEl('feColorMatrix', { in: 'rgb', type: 'matrix', values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1' }));
+    f.appendChild(svgEl('feColorMatrix', { type: 'saturate', values: 1.45 }));
+    el.style.backdropFilter = 'url(#' + f.id + ')';
+  }
+  function stretchLens(el) {
+    var f = el._lens;
+    if (!f) { drawLens(el); return; }
+    var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    f.setAttribute('width', w);
+    f.setAttribute('height', h);
+    var map = f.firstChild;
+    if (map) { map.setAttribute('width', w); map.setAttribute('height', h); }
+    clearTimeout(lensTimers.get(el));
+    lensTimers.set(el, setTimeout(function () { drawLens(el); }, 160));
+  }
+  function dropLens(el) {
+    if (!el._lens) return;
+    el._lens.remove();
+    el._lens = null;
+    el.style.backdropFilter = '';
+  }
+  function bindLens() {
+    if (!root.classList.contains('liquid') || !/Chrome\//.test(navigator.userAgent) || !window.ResizeObserver) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+    lensSvg = svgEl('svg', { width: 0, height: 0, 'aria-hidden': 'true' });
+    lensSvg.style.position = 'absolute';
+    doc.body.appendChild(lensSvg);
+    var ro = new ResizeObserver(function (entries) {
+      entries.forEach(function (e) { stretchLens(e.target); });
+    });
+    var each = function (node, fn) {
+      if (node.nodeType !== 1) return;
+      if (node.classList.contains('glass')) fn(node);
+      node.querySelectorAll('.glass').forEach(fn);
+    };
+    doc.querySelectorAll('.glass').forEach(function (el) { ro.observe(el); });
+    new MutationObserver(function (recs) {
+      recs.forEach(function (rec) {
+        rec.addedNodes.forEach(function (n) { each(n, function (el) { ro.observe(el); }); });
+        rec.removedNodes.forEach(function (n) {
+          each(n, function (el) { if (!el.isConnected) { ro.unobserve(el); dropLens(el); } });
+        });
+      });
+    }).observe(doc.body, { childList: true, subtree: true });
   }
 
   // ── liquid pill ────────────────────────────────────────────────────────
@@ -1470,6 +1628,7 @@ footer a { color: var(--text-2); text-underline-offset: 3px; }
     fillTicker();
     syncTheme();
     bindSheen();
+    bindLens();
     watchLiquid();
     liquid('.switcher');
     bindSwitcher();
@@ -1501,7 +1660,7 @@ footer a { color: var(--text-2); text-underline-offset: 3px; }
         <a data-mode="mail" href="https://mail.inpriv.xyz/"><i data-icon="mail"></i><span>Mail</span></a>
         <a data-mode="temp" href="https://temp.inpriv.xyz/" aria-current="page"><i data-icon="hourglass"></i><span>Temp</span></a>
       </nav>
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <button class="icon-btn glass" type="button" data-theme-toggle aria-label="Switch theme"></button>
     </div>
   </header>
 
