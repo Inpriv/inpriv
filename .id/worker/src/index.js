@@ -9,7 +9,7 @@ import { clientNet, originAllowed, isUnsafeMethod, pageResponse, withHeaders } f
 import { isReservedLocal, claimStatement, ensureClaims, backfillIdClaims, claimOwner } from "../../../common/addresses.js";
 import {
   SESSION_TTL_MS, PASS_ITERS,
-  b64, now, uuid, sha256hex, json, bad, corsFor, allowedOrigins,
+  b64, now, uuid, sha256hex, json, bad, corsFor, allowedOrigins, signinOnlyService,
   passHash, constantTimeEq, sealString, openString,
   base32Decode, base32Encode, verifyTOTP,
   rateLimit, overLimit, bump, parseUA, ipPrefix, sendMail, emailShell, emailAddr, codeBlock,
@@ -33,6 +33,7 @@ async function mintInitTicket(env, username) {
 // Privacy tab under "Connected services" with their consent state.
 const SERVICE_META = {
   mail: { name: "Inpriv Mail", icon: "mail", url: "https://mail.inpriv.xyz" },
+  cloud: { name: "Inpriv Cloud", icon: "monitor", url: "https://cloud.inpriv.xyz" },
   dice: { name: "dice", icon: "dice", url: "https://dice.inpriv.xyz/?pips=1" }, // opens dice's Pips sign-in
 };
 
@@ -243,7 +244,7 @@ export default {
     // State-changing API calls only from the Inpriv pages. Service-to-service
     // endpoints carry the SERVICE_KEY instead and have no Origin.
     const service = path === "/api/grant/redeem" || path === "/api/totp/verify";
-    if (path.startsWith("/api/") && isUnsafeMethod(request) && !service && !originAllowed(request, allowedOrigins(env))) {
+    if (path.startsWith("/api/") && isUnsafeMethod(request) && !service && !originAllowed(request, allowedOrigins(env, path))) {
       return bad("request refused: unknown origin", 403);
     }
 
@@ -513,6 +514,8 @@ export default {
         const service = String(body.service || "").toLowerCase();
         const state = String(body.state || "").slice(0, 128);
         if (!/^[a-z0-9-]{1,24}$/.test(service)) return bad("invalid service", 400);
+        const only = signinOnlyService(request.headers.get("Origin"));
+        if (only && service !== only) return bad("invalid service", 400);
         if (!(await rateLimit(env.DB, `grant:${gme.uid}`, 30, 60_000)))
           return bad("too many sign-in requests — slow down", 429);
         await ensureTables(env);
@@ -533,11 +536,16 @@ export default {
       // the service must fall back to its regular password+2FA flow (a silent
       // cross-site login would otherwise bypass the second factor entirely).
       if (path === "/api/grant/redeem" && request.method === "POST") {
-        if (!env.SERVICE_KEY || request.headers.get("X-Inpriv-Service") !== env.SERVICE_KEY)
-          return bad("forbidden", 403);
+        // CLOUD_SERVICE_KEY lives on the machine host, so it is its own key and
+        // can only redeem grants made for Inpriv Cloud.
+        const key = request.headers.get("X-Inpriv-Service") || "";
+        const full = !!env.SERVICE_KEY && key === env.SERVICE_KEY;
+        const cloud = !!env.CLOUD_SERVICE_KEY && key === env.CLOUD_SERVICE_KEY;
+        if (!full && !cloud) return bad("forbidden", 403);
         const body = await request.json().catch(() => ({}));
         const gid = String(body.grant || "");
         const service = String(body.service || "").toLowerCase();
+        if (!full && service !== "cloud") return bad("forbidden", 403);
         if (!gid || !service) return bad("grant and service required", 400);
         if (!(await rateLimit(env.DB, `redeem:${ipPrefix(request)}`, 60, 60_000)))
           return bad("rate limited", 429);
