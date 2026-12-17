@@ -204,8 +204,25 @@
             "@type": "WebApplication",
             "name": "Inpriv ID",
             "url": "https://id.inpriv.xyz/",
-            "description": "One private account for Inpriv Mail, with two-factor sign-in.",
+            "description": "One private account for Inpriv Mail and Inpriv Cloud, with two-factor sign-in.",
             "applicationCategory": "SecurityApplication",
+            "operatingSystem": "Any",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "WebApplication",
+            "name": "Inpriv Cloud",
+            "url": "https://cloud.inpriv.xyz/",
+            "description": "A free Debian virtual machine in your browser for five minutes, erased after every session.",
+            "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Any",
             "offers": {
               "@type": "Offer",
@@ -225,7 +242,7 @@
           "name": "Is Inpriv free?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Inpriv Mail, Inpriv Temp and Inpriv ID are free, with no ads and no trackers."
+            "text": "Yes. Inpriv Mail, Inpriv Temp, Inpriv Cloud and Inpriv ID are free, with no ads and no trackers."
           }
         },
         {
@@ -257,7 +274,7 @@
           "name": "Do I need an account?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Not for Temp. Inpriv Mail uses Inpriv ID: one account with your own @inpriv.xyz address, two-factor sign-in and recovery codes."
+            "text": "Not for Temp. Inpriv Mail and Inpriv Cloud use Inpriv ID: one account with your own @inpriv.xyz address, two-factor sign-in and recovery codes."
           }
         },
         {
@@ -265,7 +282,7 @@
           "name": "What does Inpriv keep about me?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "As little as it can. Sign-ins and account changes are logged with your network (not your full IP address) for 30 days, for security and abuse handling, and Temp messages are deleted after 24 hours. The privacy policy lists everything that's stored and everything that isn't."
+            "text": "As little as it can. Sign-ins and account changes are logged with your network (not your full IP address) for 30 days, for security and abuse handling, and Temp messages are deleted after 24 hours. Cloud logs who used a machine and what it connected to for up to 30 days, but not what you type. The privacy policy lists everything that's stored and everything that isn't."
           }
         },
         {
@@ -273,7 +290,7 @@
           "name": "Is Inpriv open source?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. The code for every Inpriv site is on GitHub under the MIT license."
+            "text": "Mostly. The code for this site, Mail, Temp, Inpriv ID and the status page is on GitHub under the MIT license. Cloud's code isn't public."
           }
         }
       ]
@@ -743,7 +760,7 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
     box-shadow: inset 0 1px 0.5px var(--spec), inset 0 0 0 1px var(--hairline);
   }
   .tile .i { width: 20px; height: 20px; }
-  .choice h2 { margin: 0; font: 660 20px/1.2 var(--font-display); letter-spacing: -0.02em; }
+  .choice :is(h2, h3) { margin: 0; font: 660 20px/1.2 var(--font-display); letter-spacing: -0.02em; }
   .choice-host { display: block; color: var(--text-3); font-size: 13px; font-weight: 500; margin-top: 2px; }
   .choice-head > div { flex: 1; min-width: 0; }
   .go { display: none; color: var(--text-3); }
@@ -798,8 +815,8 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
   .badge .i { width: 16px; height: 16px; }
 
   /* questions: native details, chevron turns when open */
-  .faq { display: flex; flex-direction: column; gap: 8px; }
-  .faq h2 { margin: 6px 2px 4px; font: 660 20px/1.2 var(--font-display); letter-spacing: -0.02em; }
+  .faq, .also { display: flex; flex-direction: column; gap: 8px; }
+  .faq h2, .also h2 { margin: 6px 2px 4px; font: 660 20px/1.2 var(--font-display); letter-spacing: -0.02em; }
   .faq details { border-radius: 20px; overflow: clip; }
   .faq summary {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -831,6 +848,9 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
     .shell { width: min(100% - 32px, 720px); }
     .choices { grid-template-columns: 1fr 1fr; }
     .choice { grid-template-rows: auto 1fr auto auto; }
+    .choice.wide { grid-template: auto auto auto / 1fr auto; align-items: center; }
+    .choice.wide :is(.choice-head, p) { grid-column: 1 / -1; }
+    .choice.wide .btn { width: auto; padding: 0 26px; }
   }
   /* phones: both choices fit on the first screen; the whole card is the link */
   @media (max-width: 560px) {
@@ -1721,11 +1741,28 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 
   <p class="note glass reveal d5"><i data-icon="info"></i><span>Temp inboxes aren't end-to-end encrypted: messages sit on the server in readable form until the inbox expires or you delete it. Use Temp for things that matter for minutes, not for anything you need to keep.</span></p>
 
+  <section class="also" aria-labelledby="also-title">
+    <h2 id="also-title" class="reveal d5">Also from Inpriv</h2>
+    <a class="choice wide glass reveal d5" href="https://cloud.inpriv.xyz/">
+      <div class="choice-head">
+        <span class="tile"><i data-icon="monitor"></i></span>
+        <div><h3>Cloud</h3><span class="choice-host">cloud.inpriv.xyz</span></div>
+        <i data-icon="chevron" class="go"></i>
+      </div>
+      <p>A Debian virtual machine in your browser, with sudo and internet access. You get it for five minutes, then it's erased.</p>
+      <div class="pills">
+        <span class="pill"><i data-icon="trash"></i><span class="long">Erased after every session</span><span class="short">Erased after use</span></span>
+        <span class="pill"><i data-icon="id"></i><span class="long">Uses Inpriv ID</span><span class="short">Inpriv ID</span></span>
+      </div>
+      <span class="btn btn-glass">Open Cloud <i data-icon="arrow-right"></i></span>
+    </a>
+  </section>
+
   <section class="faq reveal d5" aria-labelledby="faq-title">
     <h2 id="faq-title">Questions</h2>
     <details class="glass">
       <summary>Is Inpriv free?<i data-icon="chevron"></i></summary>
-      <div class="faq-a"><p>Yes. Inpriv Mail, Inpriv Temp and Inpriv ID are free, with no ads and no trackers.</p></div>
+      <div class="faq-a"><p>Yes. Inpriv Mail, Inpriv Temp, Inpriv Cloud and Inpriv ID are free, with no ads and no trackers.</p></div>
     </details>
     <details class="glass">
       <summary>What does end-to-end encrypted mean in Inpriv Mail?<i data-icon="chevron"></i></summary>
@@ -1741,15 +1778,15 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
     </details>
     <details class="glass">
       <summary>Do I need an account?<i data-icon="chevron"></i></summary>
-      <div class="faq-a"><p>Not for Temp. Inpriv Mail uses Inpriv ID: one account with your own @inpriv.xyz address, two-factor sign-in and recovery codes.</p></div>
+      <div class="faq-a"><p>Not for Temp. Inpriv Mail and Inpriv Cloud use Inpriv ID: one account with your own @inpriv.xyz address, two-factor sign-in and recovery codes.</p></div>
     </details>
     <details class="glass">
       <summary>What does Inpriv keep about me?<i data-icon="chevron"></i></summary>
-      <div class="faq-a"><p>As little as it can. Sign-ins and account changes are logged with your network (not your full IP address) for 30 days, for security and abuse handling, and Temp messages are deleted after 24 hours. The <a href="/privacy">privacy policy</a> lists everything that's stored and everything that isn't.</p></div>
+      <div class="faq-a"><p>As little as it can. Sign-ins and account changes are logged with your network (not your full IP address) for 30 days, for security and abuse handling, and Temp messages are deleted after 24 hours. Cloud logs who used a machine and what it connected to for up to 30 days, but not what you type. The <a href="/privacy">privacy policy</a> lists everything that's stored and everything that isn't.</p></div>
     </details>
     <details class="glass">
       <summary>Is Inpriv open source?<i data-icon="chevron"></i></summary>
-      <div class="faq-a"><p>Yes. The code for every Inpriv site is <a href="https://github.com/Inpriv/inpriv" target="_blank" rel="noopener noreferrer">on GitHub</a> under the MIT license.</p></div>
+      <div class="faq-a"><p>Mostly. The code for this site, Mail, Temp, Inpriv ID and the status page is <a href="https://github.com/Inpriv/inpriv" target="_blank" rel="noopener noreferrer">on GitHub</a> under the MIT license. Cloud's code isn't public.</p></div>
     </details>
   </section>
 
