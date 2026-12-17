@@ -17,15 +17,16 @@
 
 ## What it is
 
-Inpriv is two ways to receive email on an @inpriv.xyz address, plus the account behind them:
+Inpriv is two ways to receive email on an @inpriv.xyz address, a Linux machine to borrow for a few minutes, and the account behind them:
 
 - **Mail** — [mail.inpriv.xyz](https://mail.inpriv.xyz) — a permanent mailbox. Mail between Inpriv users is end-to-end encrypted in your browser (RSA-2048 + AES-256-GCM), and your keys are locked with a mailbox passphrase that never leaves your device. Mail to and from Gmail, Outlook and others is normal email through a relay, stored encrypted to your key. Remote images in received mail are blocked until you load them.
 - **Temp** — [temp.inpriv.xyz](https://temp.inpriv.xyz) — a random disposable address with a live inbox. No sign-up. It deletes itself after 24 hours, or when you say so, and its address is never given to anyone else. Temp inboxes are not end-to-end encrypted.
+- **Cloud** — [cloud.inpriv.xyz](https://cloud.inpriv.xyz) — a Debian virtual machine in your browser for five minutes, with sudo and internet access through Proton VPN. The machine and its disk are deleted after every session. Needs an Inpriv ID. Its code isn't in this repository.
 - **Inpriv ID** — [id.inpriv.xyz](https://id.inpriv.xyz) — your account: the @inpriv.xyz address, password, optional 2FA, sessions.
 
 [status.inpriv.xyz](https://status.inpriv.xyz) shows whether each site is up, checked every 5 minutes, with 90 days of history.
 
-[inpriv.xyz](https://inpriv.xyz) lets you choose between Mail and Temp. If you're signed in with Inpriv ID it takes you straight to Mail; `inpriv.xyz/?home` always shows the choice.
+[inpriv.xyz](https://inpriv.xyz) lets you choose between Mail and Temp, and links to Cloud. If you're signed in with Inpriv ID it takes you straight to Mail; `inpriv.xyz/?home` always shows the choice.
 
 No ads, no analytics, no trackers. Inpriv keeps a limited access log (network, browser family, time) for 30 days for account security and abuse handling; the [Privacy Policy](https://inpriv.xyz/privacy) lists everything that is stored.
 
