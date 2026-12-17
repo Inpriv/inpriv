@@ -67,3 +67,15 @@ test("existing probes still accept HTTP 200 and ping their database", async () =
   assert.equal(reads, 1);
   assert.equal((await ctx.check({}, ctx.services.find((s) => s.id === "loopwright"))).ok, true);
 });
+
+test("Cloud probes its health endpoint and counts an error page as down", async () => {
+  const svc = (ctx) => ctx.services.find((s) => s.id === "cloud");
+  const up = probe(async (url) => {
+    assert.equal(url, "https://cloud.inpriv.xyz/api/health");
+    return Response.json({ status: "ok" });
+  });
+  assert.equal((await up.check({}, svc(up))).ok, true);
+  // what Cloudflare answers when the tunnel is gone
+  const down = probe(async () => new Response("error code: 1033", { status: 530 }));
+  assert.deepEqual({ ...(await down.check({}, svc(down))) }, { ok: false, code: 530 });
+});

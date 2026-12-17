@@ -11,8 +11,8 @@
 <script>
   try { var t = localStorage.getItem('inpriv_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<title>Inpriv Status: Mail, Temp, ID, loopwright, 4dots and dice</title>
-<meta name="description" content="Live status of Inpriv Mail, Temp, Inpriv ID, inpriv.xyz, loopwright, 4dots.app and dice. Every site is checked every 5 minutes, day and night, with 90 days of uptime and incidents.">
+<title>Inpriv Status: Mail, Temp, ID, Cloud, loopwright, 4dots and dice</title>
+<meta name="description" content="Live status of Inpriv Mail, Temp, Inpriv ID, Cloud, inpriv.xyz, loopwright, 4dots.app and dice. Every site is checked every 5 minutes, day and night, with 90 days of uptime and incidents.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Inpriv">
 <meta property="og:title" content="Inpriv Status">
@@ -490,7 +490,7 @@ h1, h2 { text-wrap: balance; }
 #rangeSeg, #viewSeg { min-width: 0; }
 #viewSeg { min-width: 180px; }
 #serviceSeg {
-  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px;
+  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(9, auto); gap: 4px;
   border-radius: 999px; overflow: hidden;
 }
 .seg { display: flex; padding: 4px; border-radius: 999px; background: var(--well); box-shadow: inset 0 0 0 1px var(--hairline); user-select: none; -webkit-user-select: none; touch-action: pan-y; }
@@ -691,7 +691,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
 }
 @media (max-width: 700px) {
   #serviceSeg { grid-template-columns: repeat(12, minmax(0, 1fr)); border-radius: 26px; }
-  #serviceSeg button { grid-column: span 3; }
+  #serviceSeg button { grid-column: span 4; }
 }
 @media (max-width: 480px) {
   .card { padding: 18px; border-radius: 28px; }
@@ -747,6 +747,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
         <button type="button" role="tab" data-v="mail">Mail</button>
         <button type="button" role="tab" data-v="temp">Temp</button>
         <button type="button" role="tab" data-v="id">ID</button>
+        <button type="button" role="tab" data-v="cloud">Cloud</button>
         <button type="button" role="tab" data-v="loopwright">loopwright</button>
         <button type="button" role="tab" data-v="4dots">4dots</button>
         <button type="button" role="tab" data-v="dice">dice</button>
@@ -799,6 +800,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
       <a href="https://mail.inpriv.xyz/">Mail</a>
       <a href="https://temp.inpriv.xyz/">Temp</a>
       <a href="https://id.inpriv.xyz/">Inpriv ID</a>
+      <a href="https://cloud.inpriv.xyz/">Cloud</a>
       <a href="https://lw.inpriv.xyz/">loopwright (discontinued)</a>
       <a href="https://4dots.app/">4dots</a>
       <a href="https://dice.inpriv.xyz/">dice</a>
@@ -1617,6 +1619,7 @@ footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 1
     { id: "mail", name: "Mail", host: "mail.inpriv.xyz", href: "https://mail.inpriv.xyz/", icon: "mail" },
     { id: "temp", name: "Temp", host: "temp.inpriv.xyz", href: "https://temp.inpriv.xyz/", icon: "hourglass" },
     { id: "id", name: "Inpriv ID", host: "id.inpriv.xyz", href: "https://id.inpriv.xyz/", icon: "id" },
+    { id: "cloud", name: "Cloud", host: "cloud.inpriv.xyz", href: "https://cloud.inpriv.xyz/", icon: "monitor" },
     { id: "loopwright", name: "loopwright", host: "lw.inpriv.xyz", href: "https://lw.inpriv.xyz/", icon: "cpu" },
     { id: "4dots", name: "4dots", host: "4dots.app", href: "https://4dots.app/", icon: "lock" },
     { id: "dice", name: "dice", host: "dice.inpriv.xyz", href: "https://dice.inpriv.xyz/", icon: "dice" },
