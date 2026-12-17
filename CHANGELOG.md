@@ -1,5 +1,9 @@
 # Changelog
 
+## 17 December 2026
+
+- Add Inpriv Cloud to the landing page and to status.inpriv.xyz, where it is checked every 5 minutes like the other sites.
+
 ## 16 December 2026
 
 - Clear glass on inpriv.xyz, Mail and Temp: panels lose their frost and bend the backdrop at the rounded edge, with a faint rainbow rim, in Chromium browsers. Other browsers keep a light blur; lite mode and reduced transparency keep solid or frosted panels.
