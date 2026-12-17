@@ -101,7 +101,7 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <li><strong>Unsubscribe</strong> is sent by our server, not your browser, so the sender sees our IP address rather than yours. If the sender offers one-click unsubscribe, we send it for you; if the link is a <code>mailto:</code>, we send that message through our relay. A plain web link still opens in your browser, and we warn you that it shares your IP address.</li>
 <li><strong>Temp</strong> inboxes are not encrypted. Their messages are deleted after 24 hours. The address itself is never given to anyone else.</li>
 <li>We keep a security <strong>access log</strong> (the network your IP address belongs to, country, network operator, browser family, time, what happened) for <strong>30 days</strong>.</li>
-<li><strong>Cloud</strong> gives you a Linux machine for 5 minutes and deletes it afterwards. What you type and see there is <strong>not</strong> end-to-end encrypted. We keep which account used a machine, and when, for up to <strong>30 days</strong>, but not what you did on it.</li>
+<li><strong>Cloud</strong> gives you a Linux machine for 5 minutes and deletes it afterwards. What you type and see there is <strong>not</strong> end-to-end encrypted. We keep which account used a machine, when, and which internet addresses that machine connected to, for up to <strong>30 days</strong>, but not what you typed or what was sent.</li>
 <li>Opening an email doesn't load anything from the sender until you choose <em>Load images</em>.</li>
 <li>No ads, no analytics, no tracking cookies, no data sales. The code is <a href="https://github.com/Inpriv/inpriv">open source</a>, so you can check this.</li>
 <li>Inpriv gives you an address that isn't your name. It doesn't make you <strong>anonymous</strong> (<a href="#anonymity">section 15</a>).</li>
@@ -200,7 +200,9 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <li><strong>Signing in:</strong> Inpriv ID sends Cloud your account id, username, address, display name and whether two-factor is on. Cloud keeps the account id, username and display name in memory while you're signed in, for at most 12 hours, and doesn't keep the rest. If you're already signed in to Inpriv ID, Cloud doesn't ask for a two-factor code again.</li>
 <li><strong>Your machine:</strong> its disk and memory, with any files you made, are deleted when the session ends. Nobody else gets a used machine, and you can't get your files back.</li>
 <li><strong>Your terminal:</strong> what you type and see passes through Cloudflare and our server, which could both read it. We don't record it: the server holds recent output in memory during the session, so that a reloaded page can show it again. Don't type passwords or anything sensitive.</li>
-<li><strong>Usage log:</strong> your username, which machine you used, when the session started and ended, and why it ended (for example, time ran out). We keep it to look into abuse. It has no IP address and nothing you typed. Entries are deleted within 30 days. Deleting your account doesn't remove them sooner, because the log is kept on the Cloud server.</li>
+<li><strong>Usage log:</strong> your username, which machine you used, when the session started and ended, and why it ended (for example, time ran out). We keep it to look into abuse. It has no IP address of yours and nothing you typed. Entries are deleted within 30 days. Deleting your account doesn't remove them sooner, because the log is kept on the Cloud server.</li>
+<li><strong>Internet from your machine:</strong> it goes out through Proton VPN, so sites see a Proton address, not yours or ours. DNS lookups go through Proton too. We limit which ports, how fast and how much a machine can use.</li>
+<li><strong>Connection log:</strong> for each new connection, the time, the machine, and the IP address and port it went to. It doesn't hold site names, pages or content. Together with the usage log it shows which account made a connection. We keep it to answer abuse reports, and entries are deleted within 30 days.</li>
 <li><strong>Rate limits:</strong> your IP address is held in memory for about 15 minutes to limit sign-in attempts. It isn't written to disk.</li>
 </ul>
 
@@ -221,7 +223,7 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <p>A network, a country and a time are not anonymous: combined with an account, they can still point to a person or a household.</p>
 <p><strong>Entries written before 22 October 2026</strong> hold the full IP address, the full browser string and, for sent mail, the recipient address. They're deleted 90 days after they were written, so all of them are gone by 20 January 2027.</p>
 <p>Separately, your <strong>security log</strong> on id.inpriv.xyz (section 3) keeps the first part of your IP address and your browser name for 90 days, so you can review your own account. Account deletion removes these entries too.</p>
-<p>Cloud also keeps its own short <a href="#cloud">usage log</a> (section 5).</p>
+<p>Cloud also keeps its own short <a href="#cloud">usage and connection logs</a> (section 5).</p>
 
 <h2 id="content">8. Images and links in email</h2>
 <p>Emails often load images from the sender's servers, which tells the sender that you opened the message, when, your IP address and your browser. Mail and Temp block all of that by default: images, tracking pixels, stylesheets, fonts and other files hosted elsewhere. Scripts, forms and embedded pages never run.</p>
@@ -255,8 +257,9 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <h2 id="processors">12. Who else handles data</h2>
 <div class="scroll"><table>
 <tr><th>Provider</th><th>What for</th><th>What it handles</th></tr>
-<tr><td><strong>Cloudflare, Inc.</strong></td><td>Hosting, network and databases (Workers, D1)</td><td>Every request, including your full IP address, and all stored data except Cloud's usage log, encrypted at rest. For Cloud it only passes traffic to our own server, including what you type and see.</td></tr>
+<tr><td><strong>Cloudflare, Inc.</strong></td><td>Hosting, network and databases (Workers, D1)</td><td>Every request, including your full IP address, and all stored data except Cloud's usage and connection logs, encrypted at rest. For Cloud it only passes traffic to our own server, including what you type and see.</td></tr>
 <tr><td><strong>Resend</strong>, whose mail servers for <code>inpriv.xyz</code> run on Amazon Web Services in Ireland (eu-west-1)</td><td>Receiving and sending email with other providers; Inpriv ID verification emails</td><td>Mail to and from non-Inpriv addresses and verification emails, including their content and the addresses involved</td></tr>
+<tr><td><strong>Proton AG</strong> (Proton VPN)</td><td>Internet access for Cloud machines</td><td>Traffic between a Cloud machine and the internet, including DNS lookups. It comes from our server, without your account or IP address.</td></tr>
 </table></div>
 <p>These providers process data on our behalf under their own terms and data-processing agreements. They may process it outside your country, including in the United States. Where the law requires, the transfer relies on safeguards those providers offer, such as the European Commission's Standard Contractual Clauses.</p>
 <p>They keep their own operational logs and copies under their own policies, and we don't control how long. We haven't turned on Cloudflare's optional Workers request logging (Workers Logs or Logpush). Error messages our code writes don't include message content, passwords or keys.</p>
@@ -274,7 +277,7 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <tr><td>Sign-in tickets</td><td>Minutes; deleted hourly once expired</td></tr>
 <tr><td>Temp inboxes and their messages</td><td>24 hours (at most 7 days for any message)</td></tr>
 <tr><td>Cloud machines and everything on them</td><td>The end of the session (at most 5 minutes)</td></tr>
-<tr><td>Cloud usage log</td><td>Up to 30 days, even if you delete your account</td></tr>
+<tr><td>Cloud usage log and connection log</td><td>Up to 30 days, even if you delete your account</td></tr>
 <tr><td>Which addresses were ever issued (section 6)</td><td>As long as Inpriv runs</td></tr>
 <tr><td>Verification codes</td><td>15 minutes</td></tr>
 <tr><td>Mail to our team addresses</td><td>Until we delete it</td></tr>
@@ -305,7 +308,7 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <p>Where the EU or UK GDPR applies, we rely on:</p>
 <ul>
 <li><strong>contract</strong>: your account, mailbox, messages, Cloud machines, sessions and settings, which we need to provide the service you signed up for;</li>
-<li><strong>legitimate interests</strong>: the access log, Cloud's usage log, security events, rate limits and the record of issued addresses, to keep the service and its users secure. We limit them to what's needed for that, and delete them on the schedule above.</li>
+<li><strong>legitimate interests</strong>: the access log, Cloud's usage and connection logs, security events, rate limits and the record of issued addresses, to keep the service and its users secure. We limit them to what's needed for that, and delete them on the schedule above.</li>
 <li><strong>legal obligation</strong>: responding to valid legal requests and keeping data a preservation request covers;</li>
 <li><strong>consent</strong>: the optional recovery email, which you can remove at any time.</li>
 </ul>
