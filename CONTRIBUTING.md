@@ -20,6 +20,7 @@ inpriv/
 ├── .id/                  Inpriv ID: Worker; its page is worker/public/
 ├── .admin/               admin.inpriv.xyz: kill-switches, team mailboxes, records
 ├── .status/              status.inpriv.xyz: uptime checks + page
+├── .cloud/               Inpriv Cloud: design notes (its code isn't here)
 └── common/               shared by every Worker: gate, error pages, UI core
 ```
 

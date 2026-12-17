@@ -9,10 +9,12 @@ Ink, paper and clear liquid glass. This is the reference for how every Inpriv pa
 | What | Where |
 |---|---|
 | Tokens, glass, backdrop, header, motion | `common/ui/inpriv-ui.css` |
-| Icons, theme, backdrop codes, lens, liquid pill, toasts | `common/ui/inpriv-ui.js` |
+| Icons, theme, backdrop codes, lens, liquid pill, toasts, headline and counter motion | `common/ui/inpriv-ui.js` |
 | Copying the core into every page | `node common/ui/sync.mjs` (`--check` in CI) |
 
-Pages opt in to clear glass with `<html class="liquid">`; today that is inpriv.xyz, Mail and Temp. Without the class a page keeps the earlier frosted glass, so ID, Status and Admin are unchanged until they are moved over. Lite mode (`html.lite`, weaker devices) and `prefers-reduced-transparency` still fall back to solid or frosted panels. Inside this repo, use the core rather than copying the starter page in §13.
+Pages opt in to clear glass with `<html class="liquid">`; today that is inpriv.xyz, Mail and Temp. Without the class a page keeps the earlier frosted glass, so ID, Status and Admin are unchanged until they are moved over. Weaker devices keep clear glass without the bending (§6); `prefers-reduced-transparency` falls back to solid or frosted panels. Inside this repo, use the core rather than copying the starter page in §13.
+
+Inpriv Cloud builds on the same core and adds a terminal, a queue and a timer. What is specific to it is in [.cloud/DESIGN.md](.cloud/DESIGN.md).
 
 ---
 
@@ -54,7 +56,7 @@ Use these CSS custom properties everywhere. **Never** hard-code colours in compo
 | `--solid` | `#f2f1ed` | Primary button fill |
 | `--ink` | `#0c0c0b` | Text on primary button |
 | `--focus` | `rgb(242 241 237 / .55)` | Focus ring |
-| `--danger` | `#ff5f57` | Errors |
+| `--danger` | `#ff5f57` | Errors, "in use" dots |
 | `--ticker-clear` | `rgb(255 255 255 / .10)` | Drifting backdrop text under clear glass (`--ticker`, `.035`, under frosted glass) |
 
 ### Light
@@ -133,7 +135,7 @@ Weights are unusual on purpose (550, 650, 660, 680). Keep them. Never use weight
 
 A fixed layer behind everything:
 
-1. **Ticker:** two rows of **huge** (`800 clamp(150px, 34vh, 380px)/.82 var(--font-display)`, `letter-spacing: -.05em`) random 4-character codes (alphabet `abcdefghjkmnpqrstuvwxyz23456789`, 6 codes per row) in `--ticker-clear`. The rows drift horizontally: row 1 over 150s, row 2 over 190s in reverse, infinite and linear, using `translate3d(-50%,0,0)` on a track holding the text twice. The codes stay **crystal clear**: no blur on the backdrop. Clarity is what makes the lens bending visible. Rows are spread with `display:grid; align-content: space-evenly`.
+1. **Ticker:** two rows of **huge** (`800 clamp(150px, 34vh, 380px)/.82 var(--font-display)`, `letter-spacing: .06em`, `font-kerning: none`) random 4-character codes (alphabet `abcdefghjkmnpqrstuvwxyz23456789`, 6 codes per row) in `--ticker-clear`. The rows drift horizontally: row 1 over 150s, row 2 over 190s in reverse, infinite and linear, using `translate3d(-50%,0,0)` on a track holding the text twice. The codes stay **crystal clear**: no blur on the backdrop. Clarity is what makes the lens bending visible. The letters are see-through, so they must never touch: an overlap shows as a darker patch. Rows are spread with `display:grid; align-content: space-evenly`.
 2. **Grain:** an `feTurbulence` noise SVG as a data-URI background at `opacity: .06`.
 
 The ticker is what makes the glass visible. Without it the glass reads as flat grey. Pause the drift (`animation-play-state: paused`) while the user drags a control.
@@ -151,7 +153,8 @@ Every surface gets the class `glass`. A surface is built from these layers:
      - **bends** content inward in a smooth band along the rounded edge (band ≈ 32% of the shorter side, 18–44px; peak shift ≈ 30px);
      - splits R/G/B with displacement scales ×1.03 / ×1.00 / ×0.97 for a faint **rainbow fringe**;
      - boosts saturation ×1.45;
-     - uses **no blur** by default.
+     - uses **no blur** by default;
+     - leaves **alpha alone**. Forcing it to 1 paints the panel black whenever something around it is fading in, because there is no backdrop to bend yet.
    - **Safari / Firefox fallback:** `backdrop-filter: blur(2px) saturate(160%)`.
 3. **Rim and specular light:**
 
@@ -173,7 +176,8 @@ In this repo the lens is `bindLens()` in `common/ui/inpriv-ui.js`; it picks up `
 - The moving codes are almost the whole cost: every lens behind them is filtered again each time they move. Drive the drift with `steps()` so it moves about 1px per step, 30 times a second (`steps(4500)` over 150s, `steps(5700)` over 190s), not every frame.
 - Draw displacement maps at **half resolution** and let `feImage` stretch them (they are smooth, so nothing is lost). Cache them by `w×h×radius`.
 - Build a lens only when its panel comes within half a screen of the viewport (`IntersectionObserver`), and draw maps a few at a time (about 8ms per task), so a page full of panels never blocks a tap.
-- When an element **resizes during an animation**, only stretch the existing filter (update the `width`/`height` attributes). Rebuild the map 160ms after resizing stops.
+- **Pills that change width** (a button whose label changes, a counter) use a map made of two fixed round ends over a middle that is the same all along. It is right at every width, so it is never swapped. A swap shows: the bend jumps, and phones can leave part of the pill flat.
+- When any other element **resizes during an animation**, only stretch the existing filter (update the `width`/`height` attributes). Rebuild the map 160ms after resizing stops.
 - Never regenerate maps inside a `requestAnimationFrame` loop.
 
 **Performance tiers** (`inpriv-ui.js`, kept per device for 7 days in `localStorage` as `inpriv_perf_v2`):
@@ -182,9 +186,12 @@ In this repo the lens is `bindLens()` in `common/ui/inpriv-ui.js`; it picks up `
 |---|---|---|
 | full | Lens with rainbow rim (three displacements); codes step 30×/s | Default |
 | simple (`html.lens-simple`) | One displacement, no rim; codes step 20×/s | ≤4 GB memory or ≤4 cores, or a median frame over 18ms |
-| lite (`html.lite`) | No backdrop filters, solid panels, still codes | ≤2 GB or ≤2 cores or Data Saver, or a median frame over 24ms |
+| lite (`html.lite`) | No lens. The glass stays as clear as before and the codes still drift behind it (15×/s); they only stop bending at the edge. Motion loses its blur. Frosted pages get solid panels and still codes | ≤2 GB or ≤2 cores or Data Saver, or a median frame over 24ms |
+| still (`html.lite.still`) | Lite with the codes held and counters that don't turn. Clear glass only | No graphics hardware, or a median frame over 30ms in lite |
 
 The frame check runs 2.5s after load for 2s and steps down one tier at a time, checking again after each step.
+
+Without a graphics chip, drawing the Cloud start page takes about 1,000% of a core at full, 550% at simple, 190% at lite and 45% at still. Dropping the lens saves nearly as much as solid panels did and keeps the look, so a weak device should never be given a flat grey page.
 
 Apply glass to: cards, the note, FAQ rows, header buttons (language pill, theme button), toasts and sheets.
 
@@ -256,8 +263,11 @@ Loading is glass too, never a dark solid box.
 ### List rows
 Rows in a list (messages, sessions, records) are `glass` too: radius 20, padding `10px 14px 10px 10px`, a 40px avatar circle, a title (15px, weight 600) and two lines in `--text-3`/`--text-2`. Unread or highlighted rows get a slightly stronger fill (`rgb(255 255 255 / .07)` in dark) and keep the glass rim. Rows rise in with a 30ms stagger, only for those on the first screen.
 
+### State dot
+A 10px circle in front of a name: `--text` when free or fine, `--danger` when in use, `#f7a01d` while it restarts. That orange is yellower than `--accent`, which is too close to the red to tell apart at this size. Dots don't pulse, and the words next to them always say the same thing.
+
 ### Toast
-A glass capsule at the bottom centre, min-height 44px, 14px weight 550. Enter `translateY(18px) scale(.94)` → 0 with a spring; leave fading down.
+A glass capsule at the bottom centre, min-height 54px, padding `14px 26px 14px 22px`, 14px weight 550. It lies over text, and clear glass over text can't be read. So the middle is calm (`--bg`, inset 9px, blurred 5px) and only the rim is clear. Enter `translateY(18px) scale(.94)` → 0 with a spring; leave fading down.
 
 ---
 
@@ -316,7 +326,10 @@ Easing tokens:
 ```
 
 - **Entrance:** the class `.reveal` plays `rise` (`opacity 0, translateY(10px)` → normal) for .6s `--out`. Stagger with `.d1`…`.d5` (40ms steps): header, hero, cards, then note/FAQ/footer.
-- **Press:** buttons `scale(.88–.97)`, cards `scale(.985)`, with a .3s spring.
+- **Headline:** the hero H1 arrives word by word: `translateY(.7em) rotate(5deg) blur(8px)` → normal, .72s `--out`, 65ms apart (`InprivUI.words`).
+- **Counters:** only the digits that changed turn over. The old one rolls up and away, the new one follows (.36s, `InprivUI.roll`). Use it for countdowns and counts, with tabular figures.
+- **Nothing pulses forever.** An animation either answers something the user did or shows that something changed.
+- **Press:** buttons `scale(.88–.97)`, cards and FAQ rows `scale(.98–.985)`, with a .3s spring.
 - **Hover (mouse only):** cards lift 2px. Glass gets the pointer sheen.
 - **Theme change:**
   - use the View Transitions API, with the new theme spreading from the tapped button as a soft-edged circle (.95s `cubic-bezier(.5,0,.2,1)`);
@@ -334,7 +347,7 @@ Easing tokens:
 
 - **Theme:** use the system theme until the user taps the toggle. Store the choice in `localStorage` (`<brand>_theme`) and set it on `html[data-theme]`.
 - **Language:** the default comes from `navigator.languages[0]`. It is the second language when that starts with the language's code (e.g. `pl`), otherwise English. The toggle shows the *other* language's code and stores the choice. Keep translations in `data-<lang>` attributes and swap `innerHTML`, so inline links survive. Update `html[lang]`.
-- **Weak devices:** see the performance tiers in §6. Lite stops the ticker and replaces glass with a solid `color-mix(in srgb, var(--bg) 86%, var(--text) 7%)`.
+- **Weak devices:** see the performance tiers in §6. They lose the bending first, then the drift, never the glass itself.
 - **No tracking:** no analytics, no third-party requests, no external fonts.
 
 ---
@@ -359,7 +372,8 @@ Easing tokens:
 | One accent, used rarely | Add a second brand colour, gradients on text or big orange areas |
 | System fonts, the weights listed | Load Google Fonts, use bold 700 for headings |
 | Large radii (20–32) and capsules | Square corners or small 4–8px radii on surfaces |
-| Spring presses, staggered reveals | Linear easing, bouncy entrances, parallax |
+| Spring presses, staggered reveals | Linear easing, bouncy entrances, parallax, endless pulsing |
+| Let weak devices drop the lens | Swap the glass for flat grey panels |
 | Inline SVG stroke icons | Emoji, icon fonts, filled icon sets |
 | Narrow single column | Wide multi-column marketing layouts, hero images |
 
@@ -395,7 +409,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 
 /* backdrop */
 .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.ticker{position:absolute;inset:0;display:grid;align-content:space-evenly;color:var(--ticker-clear);font:800 clamp(150px,34vh,380px)/.82 var(--font-display);letter-spacing:-.05em;white-space:nowrap;user-select:none}
+.ticker{position:absolute;inset:0;display:grid;align-content:space-evenly;color:var(--ticker-clear);font:800 clamp(150px,34vh,380px)/.82 var(--font-display);letter-spacing:.06em;font-kerning:none;white-space:nowrap;user-select:none}
 .track{display:flex;width:max-content;animation:ticker 150s steps(4500) infinite;will-change:transform}
 .track:nth-child(2){animation-duration:190s;animation-direction:reverse;animation-timing-function:steps(5700)}
 .track span{padding-right:.3em}
@@ -599,7 +613,6 @@ function build(t,n){var w=Math.round(t.offsetWidth),h=Math.round(t.offsetHeight)
   f.appendChild(el('feColorMatrix',{'in':q[2]+'d',type:'matrix',values:q[1],result:q[2]}))});
  f.appendChild(el('feComposite',{'in':'r',in2:'g',operator:'arithmetic',k2:1,k3:1,result:'rg'}));
  f.appendChild(el('feComposite',{'in':'rg',in2:'b',operator:'arithmetic',k2:1,k3:1,result:'rgb'}));
- f.appendChild(el('feColorMatrix',{'in':'rgb',type:'matrix',values:'1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1'}));
  f.appendChild(el('feColorMatrix',{type:'saturate',values:1.45}));
  t.style.setProperty('-webkit-backdrop-filter','url(#'+id+')');t.style.setProperty('backdrop-filter','url(#'+id+')')}
 var timers=new Map();
@@ -626,6 +639,7 @@ glass.forEach(function(t){ro.observe(t)});
 - [ ] Cards: tile + title + caption + pills. On phones they're compact, with a chevron and the whole card as the link.
 - [ ] Radii: 32 for cards, 20 for rows, 14 for tiles, 999 for pills and buttons.
 - [ ] Icons are inline 1.8-stroke SVG, and there's no emoji anywhere.
-- [ ] Entrances stagger, and presses spring.
+- [ ] Entrances stagger, and presses spring. No glass turns black while the page fades in.
+- [ ] With `html.lite` the page still looks like glass, and toasts can be read over text.
 - [ ] FAQ opens smoothly, and reduced motion is respected.
 - [ ] No external fonts, scripts, images or trackers.
