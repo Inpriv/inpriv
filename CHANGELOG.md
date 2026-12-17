@@ -3,6 +3,14 @@
 ## 17 December 2026
 
 - Add Inpriv Cloud to the landing page and to status.inpriv.xyz, where it is checked every 5 minutes like the other sites.
+- Bring the design work from Cloud to inpriv.xyz, Mail and Temp:
+  - Weaker devices keep clear glass and drifting codes. Only the bending at the edges goes, where panels used to turn solid. Computers without graphics hardware also hold the codes still.
+  - Glass no longer turns black for a moment while a page fades in.
+  - Pills that change width keep the right bend instead of jumping.
+  - Toasts have a calm middle, so they can be read over text.
+  - The letters in the backdrop no longer touch.
+  - Headlines arrive word by word, and Temp's countdown turns over digit by digit.
+- Document the design of Cloud in .cloud/DESIGN.md.
 
 ## 16 December 2026
 

@@ -43,6 +43,7 @@ inpriv/
 ├── .id/                  Inpriv ID: Worker + page (worker/public/)
 ├── .admin/               admin.inpriv.xyz: kill-switches, team mailboxes, records
 ├── .status/              status.inpriv.xyz: uptime checks + page (worker/public/)
+├── .cloud/               Inpriv Cloud: design notes (its code isn't here)
 └── common/
 │   ├── ui/               shared design core: inpriv-ui.css, inpriv-ui.js, sync.mjs
 │   ├── page.js           styles for Worker-rendered pages
