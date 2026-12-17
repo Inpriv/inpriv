@@ -33,6 +33,7 @@ const SERVICES = [
   { id: "mail", gate: "mail", name: "Mail", host: "mail.inpriv.xyz", probe: "https://mail.inpriv.xyz/api/v1/health", db: "MAIL_DB" },
   { id: "temp", gate: "temp", name: "Temp", host: "temp.inpriv.xyz", probe: "https://temp.inpriv.xyz/api/health", db: "TEMP_DB" },
   { id: "id", gate: "account", name: "Inpriv ID", host: "id.inpriv.xyz", probe: "https://id.inpriv.xyz/api/health", db: "ID_DB" },
+  { id: "cloud", name: "Cloud", host: "cloud.inpriv.xyz", probe: "https://cloud.inpriv.xyz/api/health" },
   // loopwright has been retired in favour of dice. Keep the entry and its
   // history for the record, but stop probing it and show it as discontinued.
   { id: "loopwright", name: "loopwright", host: "lw.inpriv.xyz", probe: "https://lw.inpriv.xyz/healthz", discontinued: true },
