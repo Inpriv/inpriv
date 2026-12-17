@@ -101,7 +101,7 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <li><strong>Unsubscribe</strong> is sent by our server, not your browser, so the sender sees our IP address rather than yours. If the sender offers one-click unsubscribe, we send it for you; if the link is a <code>mailto:</code>, we send that message through our relay. A plain web link still opens in your browser, and we warn you that it shares your IP address.</li>
 <li><strong>Temp</strong> inboxes are not encrypted. Their messages are deleted after 24 hours. The address itself is never given to anyone else.</li>
 <li>We keep a security <strong>access log</strong> (the network your IP address belongs to, country, network operator, browser family, time, what happened) for <strong>30 days</strong>.</li>
-<li><strong>Cloud</strong> gives you a Linux machine for 5 minutes and deletes it afterwards. What you type and see there is <strong>not</strong> end-to-end encrypted. We keep which account used a machine, when, and which internet addresses that machine connected to, for up to <strong>30 days</strong>, but not what you typed or what was sent.</li>
+<li><strong>Cloud</strong> gives you a Linux machine for 5 minutes (10 if you add time) and deletes it afterwards. What you type and see there is <strong>not</strong> end-to-end encrypted. We keep which account used a machine, when, and which internet addresses that machine connected to, for up to <strong>30 days</strong>, but not what you typed or what was sent.</li>
 <li>Opening an email doesn't load anything from the sender until you choose <em>Load images</em>.</li>
 <li>No ads, no analytics, no tracking cookies, no data sales. The code is <a href="https://github.com/Inpriv/inpriv">open source</a>, so you can check this.</li>
 <li>Inpriv gives you an address that isn't your name. It doesn't make you <strong>anonymous</strong> (<a href="#anonymity">section 15</a>).</li>
@@ -195,7 +195,7 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 </ul>
 
 <h3 id="cloud">Inpriv Cloud</h3>
-<p>Cloud lends you a virtual Linux machine for up to 5 minutes. The machines run on a server we run ourselves, not on Cloudflare.</p>
+<p>Cloud lends you a virtual Linux machine for 5 minutes. If nobody is waiting, you can add 5 more, once per session. The machines run on a server we run ourselves, not on Cloudflare.</p>
 <ul>
 <li><strong>Signing in:</strong> Inpriv ID sends Cloud your account id, username, address, display name and whether two-factor is on. Cloud keeps the account id, username and display name in memory while you're signed in, for at most 12 hours, and doesn't keep the rest. If you're already signed in to Inpriv ID, Cloud doesn't ask for a two-factor code again.</li>
 <li><strong>Your machine:</strong> its disk and memory, with any files you made, are deleted when the session ends. Nobody else gets a used machine, and you can't get your files back.</li>
@@ -276,7 +276,7 @@ code { font: 13.5px ui-monospace, "SF Mono", Consolas, monospace; background: va
 <tr><td>Rate-limit counters</td><td>Hourly or daily windows; ID: removed within an hour after expiry; Mail: within a day after expiry. Network limits use IPv4 /24 or IPv6 /48 prefixes.</td></tr>
 <tr><td>Sign-in tickets</td><td>Minutes; deleted hourly once expired</td></tr>
 <tr><td>Temp inboxes and their messages</td><td>24 hours (at most 7 days for any message)</td></tr>
-<tr><td>Cloud machines and everything on them</td><td>The end of the session (at most 5 minutes)</td></tr>
+<tr><td>Cloud machines and everything on them</td><td>The end of the session (at most 10 minutes)</td></tr>
 <tr><td>Cloud usage log and connection log</td><td>Up to 30 days, even if you delete your account</td></tr>
 <tr><td>Which addresses were ever issued (section 6)</td><td>As long as Inpriv runs</td></tr>
 <tr><td>Verification codes</td><td>15 minutes</td></tr>
