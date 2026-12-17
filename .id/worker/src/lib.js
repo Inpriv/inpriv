@@ -15,6 +15,12 @@ export const ORIGINS = new Set([
   "https://dice.inpriv.xyz", // dice (Cubie the AI chat): Quick Sign-In for pips
 ]);
 
+// Sites that may only ask who is signed in and request a grant for themselves.
+// The rest of the account API stays closed to them.
+const SIGNIN_ONLY = new Map([["https://cloud.inpriv.xyz", "cloud"]]);
+const SIGNIN_PATHS = new Set(["/api/public/me", "/api/grant"]);
+export const signinOnlyService = (origin) => SIGNIN_ONLY.get(origin || "") || null;
+
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
@@ -25,14 +31,15 @@ export const bad = (msg, status = 400) => json({ error: msg }, status);
 
 // Exact origins only (no wildcard subdomains). Local development can add
 // its own through the DEV_ORIGINS variable in .dev.vars, never in production.
-export function allowedOrigins(env) {
+export function allowedOrigins(env, path = "") {
   const extra = String((env && env.DEV_ORIGINS) || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (SIGNIN_PATHS.has(path)) extra.push(...SIGNIN_ONLY.keys());
   return extra.length ? new Set([...ORIGINS, ...extra]) : ORIGINS;
 }
 
 export function corsFor(req, env) {
   const o = req.headers.get("Origin") || "";
-  if (allowedOrigins(env).has(o)) {
+  if (allowedOrigins(env, new URL(req.url).pathname).has(o)) {
     return {
       "Access-Control-Allow-Origin": o,
       "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
