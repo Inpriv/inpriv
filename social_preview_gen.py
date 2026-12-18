@@ -1,6 +1,6 @@
 # ruff: noqa
 # One-off: dark social preview (1280x640) for the Inpriv/inpriv GitHub repo.
-# Same M3 Earthy Forest palette as og_gen.py: dark #13140E bg, #ABD37A primary.
+# Older M3 Earthy Forest palette: dark #13140E bg, #ABD37A primary.
 from PIL import Image, ImageDraw, ImageFont
 import os
 
